@@ -68,6 +68,31 @@ textarea{min-height:90px;resize:vertical}
 .backup-info{
  color:#aab7d3;font-size:12px;line-height:1.8;margin-top:8px
 }
+
+/* واجهة تعديل الذكرى */
+.memory-edit-form{
+ display:none;
+ margin-top:12px;
+ padding:12px;
+ border:1px solid #35435e;
+ border-radius:12px;
+ background:#131b2d;
+}
+.memory-edit-form label{
+ display:block;
+ color:#aab7d3;
+ font-size:13px;
+ margin-top:10px;
+}
+.memory-edit-form input,
+.memory-edit-form textarea,
+.memory-edit-form select{
+ margin-top:6px;
+}
+.memory-edit-form textarea{min-height:100px}
+.memory-edit-actions{display:flex;gap:8px}
+.memory-edit-actions button{flex:1}
+
 footer{text-align:center;color:#66738e;font-size:12px;margin:30px 0}
 </style>
 </head>
@@ -181,6 +206,8 @@ footer{text-align:center;color:#66738e;font-size:12px;margin:30px 0}
 </main>
 
 <script>
+"use strict";
+
 const API_URL =
 "https://round-rice-57b4.alkazale1833.workers.dev";
 
@@ -318,6 +345,10 @@ analyze.onclick=async()=>{
    throw new Error(
     data.details||data.error||"فشل طلب الخادم: "+response.status
    );
+  }
+
+  if(typeof data.answer!=="string"||!data.answer.trim()){
+   throw new Error("الخادم لم يرجع إجابة صالحة.");
   }
 
   lastAnalysis=data.answer;
@@ -564,51 +595,118 @@ memoryFile.onchange=async()=>{
   memoryFile.value="";
  }
 };
-// تعديل ذكرى موجودة
-function editMemory(id){
+
+// تعديل ذكرى داخل البطاقة
+function editMemory(id,item){
  const memories=getMemories();
  const memory=memories.find(m=>m.id===id);
  if(!memory)return;
 
- const newTitle=prompt(
-  "عدّل عنوان الذكرى:",
-  memory.title||""
- );
- if(newTitle===null)return;
+ const oldForm=item.querySelector(".memory-edit-form");
 
- const newCategory=prompt(
-  "عدّل التصنيف (معلومة، تفضيل، جهاز، مشروع، مؤقت، ملاحظة):",
-  memory.category||"معلومة"
- );
- if(newCategory===null)return;
-
- const newSummary=prompt(
-  "عدّل الملخص:",
-  memory.summary||memory.details||memory.content||""
- );
- if(newSummary===null)return;
-
- const newDetails=prompt(
-  "عدّل التفاصيل الكاملة:",
-  memory.details||memory.content||""
- );
- if(newDetails===null)return;
-
- if(!newTitle.trim()||!newDetails.trim()){
-  alert("العنوان والتفاصيل لا يمكن أن يكونا فارغين.");
+ if(oldForm){
+  oldForm.style.display="block";
   return;
  }
 
- memory.title=newTitle.trim();
- memory.category=newCategory.trim()||"معلومة";
- memory.summary=newSummary.trim();
- memory.details=newDetails.trim();
+ const form=document.createElement("div");
+ form.className="memory-edit-form";
+ form.style.display="block";
 
- if(saveMemories(memories)){
-  renderMemories();
-  alert("تم تعديل الذكرى بنجاح ✓");
- }
+ const titleLabel=document.createElement("label");
+ titleLabel.textContent="عنوان الذكرى";
+
+ const titleInput=document.createElement("input");
+ titleInput.type="text";
+ titleInput.value=memory.title||"";
+
+ const categoryLabel=document.createElement("label");
+ categoryLabel.textContent="التصنيف";
+
+ const categorySelect=document.createElement("select");
+ const categories=[
+  "معلومة","تفضيل","جهاز","مشروع","مؤقت","ملاحظة"
+ ];
+
+ categories.forEach(value=>{
+  const option=document.createElement("option");
+  option.value=value;
+  option.textContent=value;
+  categorySelect.appendChild(option);
+ });
+
+ categorySelect.value=categories.includes(memory.category)
+  ? memory.category
+  : "معلومة";
+
+ const summaryLabel=document.createElement("label");
+ summaryLabel.textContent="الملخص";
+
+ const summaryInput=document.createElement("textarea");
+ summaryInput.value=memory.summary||"";
+
+ const detailsLabel=document.createElement("label");
+ detailsLabel.textContent="التفاصيل الكاملة";
+
+ const detailsInput=document.createElement("textarea");
+ detailsInput.value=memory.details||memory.content||"";
+
+ const actions=document.createElement("div");
+ actions.className="memory-edit-actions";
+
+ const saveButton=document.createElement("button");
+ saveButton.type="button";
+ saveButton.textContent="حفظ التعديلات";
+
+ const cancelButton=document.createElement("button");
+ cancelButton.type="button";
+ cancelButton.textContent="إلغاء";
+ cancelButton.className="secondary";
+
+ saveButton.onclick=()=>{
+  if(!titleInput.value.trim()){
+   alert("اكتب عنوان الذكرى.");
+   titleInput.focus();
+   return;
+  }
+
+  if(!detailsInput.value.trim()){
+   alert("اكتب تفاصيل الذكرى.");
+   detailsInput.focus();
+   return;
+  }
+
+  memory.title=titleInput.value.trim();
+  memory.category=categorySelect.value;
+  memory.summary=summaryInput.value.trim();
+  memory.details=detailsInput.value.trim();
+
+  if(saveMemories(memories)){
+   renderMemories();
+   alert("تم تعديل الذكرى بنجاح ✓");
+  }
+ };
+
+ cancelButton.onclick=()=>{
+  form.remove();
+ };
+
+ actions.appendChild(saveButton);
+ actions.appendChild(cancelButton);
+
+ form.appendChild(titleLabel);
+ form.appendChild(titleInput);
+ form.appendChild(categoryLabel);
+ form.appendChild(categorySelect);
+ form.appendChild(summaryLabel);
+ form.appendChild(summaryInput);
+ form.appendChild(detailsLabel);
+ form.appendChild(detailsInput);
+ form.appendChild(actions);
+
+ item.appendChild(form);
 }
+
 // حذف ذكرى واحدة
 function deleteMemory(id){
  if(!confirm("تريد حذف هذه الذكرى؟"))return;
@@ -677,19 +775,18 @@ function renderMemories(){
   const shortText=previewSource.length>previewLimit
    ? previewSource.slice(0,previewLimit).trim()+"…"
    : previewSource;
-const edit=document.createElement("button");
-edit.className="secondary";
-edit.textContent="تعديل الذكرى";
-edit.onclick=()=>editMemory(memory.id);
+
   const summary=document.createElement("div");
   summary.className="memory-summary";
   summary.textContent=shortText;
 
   const details=document.createElement("div");
+  details.className="memory-
   details.className="memory-details";
   details.textContent=fullText;
 
   const showDetails=document.createElement("button");
+  showDetails.type="button";
   showDetails.className="secondary";
   showDetails.textContent="عرض التفاصيل";
 
@@ -699,6 +796,12 @@ edit.onclick=()=>editMemory(memory.id);
    showDetails.textContent=opening?"إخفاء التفاصيل":"عرض التفاصيل";
   };
 
+  const edit=document.createElement("button");
+  edit.type="button";
+  edit.className="secondary";
+  edit.textContent="تعديل الذكرى";
+  edit.onclick=()=>editMemory(memory.id,item);
+
   const date=document.createElement("div");
   date.className="memory-date";
   const parsedDate=new Date(memory.createdAt);
@@ -707,6 +810,7 @@ edit.onclick=()=>editMemory(memory.id);
    : parsedDate.toLocaleString("ar-IQ");
 
   const remove=document.createElement("button");
+  remove.type="button";
   remove.className="danger";
   remove.textContent="حذف هذه الذكرى";
   remove.onclick=()=>deleteMemory(memory.id);
