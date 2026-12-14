@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -25,22 +26,10 @@ main{
  padding:24px 18px
 }
 
-header{
- text-align:center;
- margin:25px 0
-}
-
+header{text-align:center;margin:25px 0}
 .eye{font-size:48px}
-
-h1{
- font-size:27px;
- margin:8px
-}
-
-.subtitle{
- color:#9ba8c5;
- font-size:14px
-}
+h1{font-size:27px;margin:8px}
+.subtitle{color:#9ba8c5;font-size:14px}
 
 .panel{
  background:#131b2d;
@@ -61,23 +50,20 @@ button{
  width:100%;
  border:0;
  border-radius:13px;
- padding:15px;
+ padding:14px;
  margin-top:11px;
  background:#667cff;
  color:white;
  font-size:15px;
- font-weight:700
+ font-weight:700;
+ cursor:pointer
 }
 
-button.secondary{
- background:#26334c
-}
+button.secondary{background:#26334c}
+button.danger{background:#8d3545}
+button:disabled{opacity:.5}
 
-button:disabled{
- opacity:.5
-}
-
-input{
+input,textarea{
  width:100%;
  padding:14px;
  border-radius:12px;
@@ -85,7 +71,13 @@ input{
  background:#090d18;
  color:white;
  font-size:15px;
- margin-top:10px
+ margin-top:10px;
+ font-family:inherit
+}
+
+textarea{
+ min-height:90px;
+ resize:vertical
 }
 
 #status{
@@ -106,6 +98,45 @@ input{
  line-height:1.9;
  white-space:pre-wrap;
  overflow-wrap:anywhere
+}
+
+.memory-item{
+ background:#090d18;
+ border:1px solid #26334c;
+ border-radius:12px;
+ padding:13px;
+ margin-top:12px
+}
+
+.memory-content{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.8;
+ font-size:14px
+}
+
+.memory-date{
+ color:#8290ae;
+ font-size:11px;
+ margin-top:8px
+}
+
+.memory-item button{
+ padding:9px;
+ font-size:13px
+}
+
+#memory-count{
+ color:#aab7d3;
+ font-size:13px;
+ margin-top:12px
+}
+
+#memory-empty{
+ color:#8290ae;
+ text-align:center;
+ font-size:13px;
+ padding:15px
 }
 
 footer{
@@ -140,7 +171,7 @@ footer{
 
 <section class="panel">
 <h3>التحليل العميق 🧠</h3>
-<p class="subtitle">اسأل Gemini عن الصورة الملتقطة.</p>
+<p class="subtitle">اسأل عن الصورة الملتقطة.</p>
 
 <input
  id="question"
@@ -151,12 +182,39 @@ footer{
 <button id="analyze">حلّل الصورة</button>
 
 <p id="status">جاهز. التقط صورة حتى نبدأ.</p>
+
 <div id="result"></div>
+
+<button id="save-analysis" class="secondary" hidden>
+حفظ نتيجة التحليل بالذاكرة
+</button>
 </section>
 
 <section class="panel">
-<h3>الذاكرة المستمرة</h3>
-<p class="subtitle">لن تُحفظ ذكرياتك إلا بموافقتك.</p>
+<h3>الذاكرة المستمرة 🧠</h3>
+
+<p class="subtitle">
+احفظ المعلومات المهمة واسترجعها متى ما تريد.
+الحفظ لا يتم إلا بموافقتك.
+</p>
+
+<textarea
+ id="memory-note"
+ placeholder="اكتب معلومة أو ملاحظة تريد الاحتفاظ بها..."
+></textarea>
+
+<button id="save-note">
+حفظ الملاحظة
+</button>
+
+<div id="memory-count">عدد الذكريات: 0</div>
+
+<div id="memory-list"></div>
+
+<button id="clear-memory" class="danger">
+مسح جميع الذكريات
+</button>
+
 </section>
 
 <footer>Your Second Eye · نموذج تجريبي للذكاء الاصطناعي</footer>
@@ -168,6 +226,8 @@ footer{
 const API_URL =
 "https://round-rice-57b4.alkazale1833.workers.dev";
 
+const MEMORY_KEY = "your_second_eye_memories_v1";
+
 const camera=document.getElementById("camera");
 const canvas=document.getElementById("snapshot");
 const start=document.getElementById("start");
@@ -178,10 +238,20 @@ const status=document.getElementById("status");
 const result=document.getElementById("result");
 const question=document.getElementById("question");
 
+const saveAnalysis=document.getElementById("save-analysis");
+const saveNote=document.getElementById("save-note");
+const memoryNote=document.getElementById("memory-note");
+const memoryList=document.getElementById("memory-list");
+const memoryCount=document.getElementById("memory-count");
+const clearMemory=document.getElementById("clear-memory");
+
 let stream=null;
+let lastAnalysis="";
 
 
+// ============================
 // تشغيل الكاميرا
+// ============================
 
 start.onclick=async()=>{
  try{
@@ -210,46 +280,37 @@ start.onclick=async()=>{
 };
 
 
+// ============================
 // التقاط صورة
+// ============================
 
 capture.onclick=()=>{
 
  if(!camera.videoWidth)return;
 
  const maxWidth=1280;
+ const scale=Math.min(1,maxWidth/camera.videoWidth);
 
- const scale=Math.min(
-  1,
-  maxWidth/camera.videoWidth
- );
-
- canvas.width=Math.round(
-  camera.videoWidth*scale
- );
-
- canvas.height=Math.round(
-  camera.videoHeight*scale
- );
+ canvas.width=Math.round(camera.videoWidth*scale);
+ canvas.height=Math.round(camera.videoHeight*scale);
 
  canvas.getContext("2d").drawImage(
-  camera,
-  0,
-  0,
-  canvas.width,
-  canvas.height
+  camera,0,0,canvas.width,canvas.height
  );
 
  canvas.style.display="block";
-
  result.style.display="none";
+ saveAnalysis.hidden=true;
+ lastAnalysis="";
 
- status.textContent=
- "تم التقاط الصورة. جاهزة للتحليل.";
+ status.textContent="تم التقاط الصورة. جاهزة للتحليل.";
 
 };
 
 
+// ============================
 // إيقاف الكاميرا
+// ============================
 
 stop.onclick=()=>{
 
@@ -272,31 +333,27 @@ stop.onclick=()=>{
 };
 
 
+// ============================
 // تحليل الصورة
+// ============================
 
 analyze.onclick=async()=>{
 
  if(!canvas.width){
-
   status.textContent="التقط صورة أولاً.";
   return;
-
  }
 
  analyze.disabled=true;
-
  result.style.display="none";
+ saveAnalysis.hidden=true;
 
  status.textContent=
  "جارٍ إرسال الصورة للتحليل... انتظر قليلاً.";
 
  try{
 
-  const dataURL=canvas.toDataURL(
-   "image/jpeg",
-   0.78
-  );
-
+  const dataURL=canvas.toDataURL("image/jpeg",0.78);
   const imageBase64=dataURL.split(",")[1];
 
   const userQuestion=question.value.trim();
@@ -309,76 +366,54 @@ analyze.onclick=async()=>{
 
 تعليمات إلزامية للغة الإجابة:
 
-1. أجب باللغة العربية فقط في جميع الحالات، مهما كانت لغة سؤال المستخدم.
+1. أجب باللغة العربية فقط مهما كانت لغة السؤال.
 
-2. استخدم العربية الفصحى الواضحة، ويمكنك استخدام اللهجة العراقية إذا كان السؤال باللهجة العراقية.
+2. استخدم العربية الفصحى أو اللهجة العراقية حسب لغة المستخدم.
 
-3. ممنوع كتابة أي كلمة أو جملة باللغة الإنجليزية ضمن الإجابة.
+3. لا تخلط العربية بالإنجليزية.
 
-4. إذا احتجت إلى ذكر مصطلح علمي أو طبي أو تقني أجنبي، فاستخدم مقابله أو معناه باللغة العربية واشرحه بالعربية فقط.
+4. اشرح المصطلحات العلمية والتقنية باللغة العربية.
 
-5. لا تخلط العربية بالإنجليزية إطلاقاً، ولا تكتب ترجمة إنجليزية بين قوسين.
+5. لا تضف معلومات غير مؤكدة عن الصورة.
 
-6. حتى إذا كان السؤال مكتوباً بالكامل باللغة الإنجليزية، افهمه وأجب عنه باللغة العربية.
+6. ميّز بين ما تراه فعلاً وما تستنتجه.
 
-7. أسماء الأشخاص والأماكن والعلامات التجارية الأجنبية تُكتب بحروف عربية قدر الإمكان.
+7. إذا لم تكن متأكداً من معلومة، صرّح بذلك.
 
-8. لا تستخدم عبارات إنجليزية في بداية الإجابة أو نهايتها.
-
-9. راجع إجابتك قبل إرسالها، واحذف أي كلمة أو جملة إنجليزية غير ضرورية.
-
-10. أرسل الإجابة النهائية باللغة العربية فقط.
-
-هذه التعليمات إلزامية ويجب تطبيقها على كامل الإجابة.
+8. راجع الإجابة قبل إرسالها وتأكد أنها باللغة العربية فقط.
 
 `;
 
   const response=await fetch(API_URL,{
-
    method:"POST",
-
-   headers:{
-    "Content-Type":"application/json"
-   },
-
+   headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
-
     imageBase64,
-
     mimeType:"image/jpeg",
-
-    prompt:
-    finalPrompt+
-    "\n\n"+
-    languageInstruction
-
+    prompt:finalPrompt+"\n\n"+languageInstruction
    })
-
   });
 
   const data=await response.json();
 
   if(!response.ok){
-
    throw new Error(
-    data.details||
-    data.error||
-    "فشل طلب الخادم: "+response.status
+    data.details||data.error||"فشل طلب الخادم: "+response.status
    );
-
   }
 
-  result.textContent=data.answer;
+  lastAnalysis=data.answer;
 
+  result.textContent=lastAnalysis;
   result.style.display="block";
 
-  status.textContent=
-  "اكتمل التحليل بنجاح.";
+  saveAnalysis.hidden=false;
+
+  status.textContent="اكتمل التحليل بنجاح.";
 
  }catch(error){
 
-  status.textContent=
-  "فشل التحليل: "+error.message;
+  status.textContent="فشل التحليل: "+error.message;
 
  }finally{
 
@@ -387,6 +422,241 @@ analyze.onclick=async()=>{
  }
 
 };
+
+
+// ============================
+// قراءة الذاكرة
+// ============================
+
+function getMemories(){
+
+ try{
+
+  const saved=localStorage.getItem(MEMORY_KEY);
+
+  if(!saved)return [];
+
+  const parsed=JSON.parse(saved);
+
+  return Array.isArray(parsed)?parsed:[];
+
+ }catch(error){
+
+  console.error(error);
+  return [];
+
+ }
+
+}
+
+
+// ============================
+// حفظ الذاكرة
+// ============================
+
+function saveMemories(memories){
+
+ try{
+
+  localStorage.setItem(
+   MEMORY_KEY,
+   JSON.stringify(memories)
+  );
+
+  return true;
+
+ }catch(error){
+
+  alert("تعذّر الحفظ. قد تكون مساحة التخزين ممتلئة.");
+  return false;
+
+ }
+
+}
+
+
+// ============================
+// إضافة ذكرى جديدة
+// ============================
+
+function addMemory(content,type){
+
+ const cleanContent=content.trim();
+
+ if(!cleanContent)return;
+
+ const memories=getMemories();
+
+ const memory={
+  id:Date.now().toString()+"_"+Math.random().toString(36).slice(2),
+  content:cleanContent,
+  type:type,
+  createdAt:new Date().toISOString()
+ };
+
+ memories.unshift(memory);
+
+ if(saveMemories(memories)){
+  renderMemories();
+ }
+
+}
+
+
+// ============================
+// حفظ نتيجة التحليل
+// ============================
+
+saveAnalysis.onclick=()=>{
+
+ if(!lastAnalysis.trim())return;
+
+ addMemory(lastAnalysis,"تحليل صورة");
+
+ saveAnalysis.textContent="تم الحفظ ✓";
+ saveAnalysis.disabled=true;
+
+};
+
+
+// ============================
+// حفظ ملاحظة شخصية
+// ============================
+
+saveNote.onclick=()=>{
+
+ const note=memoryNote.value.trim();
+
+ if(!note){
+  alert("اكتب الملاحظة أولاً.");
+  return;
+ }
+
+ addMemory(note,"ملاحظة");
+
+ memoryNote.value="";
+
+};
+
+
+// ============================
+// حذف ذكرى واحدة
+// ============================
+
+function deleteMemory(id){
+
+ const confirmed=confirm("تريد حذف هذه الذكرى؟");
+
+ if(!confirmed)return;
+
+ const memories=getMemories().filter(
+  memory=>memory.id!==id
+ );
+
+ if(saveMemories(memories)){
+  renderMemories();
+ }
+
+}
+
+
+// ============================
+// عرض الذكريات
+// ============================
+
+function renderMemories(){
+
+ const memories=getMemories();
+
+ memoryList.replaceChildren();
+
+ memoryCount.textContent=
+ "عدد الذكريات: "+memories.length;
+
+ if(memories.length===0){
+
+  const empty=document.createElement("div");
+
+  empty.id="memory-empty";
+  empty.textContent="ماكو ذكريات محفوظة حالياً.";
+
+  memoryList.appendChild(empty);
+
+  return;
+
+ }
+
+ memories.forEach(memory=>{
+
+  const item=document.createElement("div");
+  item.className="memory-item";
+
+  const heading=document.createElement("strong");
+  heading.textContent=memory.type||"ذكرى";
+
+  const content=document.createElement("div");
+  content.className="memory-content";
+  content.textContent=memory.content;
+
+  const date=document.createElement("div");
+  date.className="memory-date";
+
+  const parsedDate=new Date(memory.createdAt);
+
+  date.textContent=
+   isNaN(parsedDate.getTime())
+   ? ""
+   : parsedDate.toLocaleString("ar-IQ");
+
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="حذف هذه الذكرى";
+
+  remove.onclick=()=>deleteMemory(memory.id);
+
+  item.appendChild(heading);
+  item.appendChild(content);
+  item.appendChild(date);
+  item.appendChild(remove);
+
+  memoryList.appendChild(item);
+
+ });
+
+}
+
+
+// ============================
+// مسح جميع الذكريات
+// ============================
+
+clearMemory.onclick=()=>{
+
+ const memories=getMemories();
+
+ if(memories.length===0){
+  alert("ماكو ذكريات حتى تنمسح.");
+  return;
+ }
+
+ const confirmed=confirm(
+  "هل أنت متأكد؟ سيتم حذف جميع الذكريات المحفوظة."
+ );
+
+ if(!confirmed)return;
+
+ if(saveMemories([])){
+  renderMemories();
+ }
+
+};
+
+
+// ============================
+// تحميل الذاكرة عند فتح الموقع
+// ============================
+
+renderMemories();
 
 </script>
 
