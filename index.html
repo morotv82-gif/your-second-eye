@@ -719,118 +719,114 @@ if(saveMemories(memories))renderMemories();
 }
 
 /* عرض الذكريات */
+/* عرض الذكريات */
 function renderMemories(){
-const memories=getMemories();
+  const memories=getMemories();
 
-memoryList.replaceChildren();
+  memoryList.replaceChildren();
 
-memoryCount.textContent="عدد الذكريات: "+memories.length;
+  memoryCount.textContent="عدد الذكريات: "+memories.length;
+  $("settings-memory-count").textContent=
+    "عدد الذكريات المحفوظة: "+memories.length;
 
-$("settings-memory-count").textContent=
-"عدد الذكريات المحفوظة: "+memories.length;
+  const term=memorySearch.value.trim().toLowerCase();
+  const filter=memoryFilter.value;
 
-const term=memorySearch.value.trim().toLowerCase(); const filter=memoryFilter.value;
+  const filtered=memories.filter(memory=>{
+    const title=memory.title||memory.type||"";
+    const category=memory.category||"معلومة";
+    const details=memory.details||memory.content||"";
+    const summary=memory.summary||"";
 
-const filtered=memories.filter(memory=>{ const title=memory.title||memory.type||"S3"; const category=memory.category||
+    const searchable=[title,category,summary,details]
+      .join(" ").toLowerCase();
 
-: " معلومة " | | memory type
+    return searchable.includes(term)&&
+      (filter==="الكل"||category===filter);
+  }).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned));
 
-const details=memory.details |
+  if(!filtered.length){
+    const empty=document.createElement("div");
+    empty.id="memory-empty";
+    empty.textContent=memories.length===0
+      ?"ماكو ذكريات محفوظة حالياً."
+      :"ما لقينا ذكريات تطابق البحث أو التصنيف.";
 
-memory.content||"";
+    memoryList.appendChild(empty);
+    return;
+  }
 
-const summary=memory.summary||"";
+  filtered.forEach(memory=>{
+    const item=document.createElement("div");
+    item.className="memory-item";
 
-const
+    const heading=document.createElement("div");
+    heading.className="memory-title";
+    heading.textContent=memory.title||memory.type||"ذكرى";
 
-searchable=[title, category, summary, details].joi n(" ").toLowerCase();
+    const category=document.createElement("div");
+    category.className="memory-meta";
+    category.textContent="التصنيف: "+(memory.category||"معلومة");
 
-return searchable.includes (term)&&
+    const full=memory.details||memory.content||"";
+    const preview=memory.summary||full;
 
-(filter==="I"||category===filter);
+    const summary=document.createElement("div");
+    summary.className="memory-summary";
+    summary.textContent=preview.length>140
+      ?preview.slice(0,140).trim()+"..."
+      :preview;
 
-}).sort((a,b)=>Number(!!b.pinned)-Number(!! a.pinned));
+    const details=document.createElement("div");
+    details.className="memory-details";
+    details.textContent=full;
 
-if(!filtered.length) {
+    const show=document.createElement("button");
+    show.type="button";
+    show.className="secondary";
+    show.textContent="عرض التفاصيل";
 
-const empty=document.createElement("div");
+    show.onclick=()=>{
+      const opening=details.style.display!=="block";
+      details.style.display=opening?"block":"none";
+      show.textContent=opening?"إخفاء التفاصيل":"عرض التفاصيل";
+    };
 
-empty.id="memory-empty";
+    const pin=document.createElement("button");
+    pin.type="button";
+    pin.className="memory-pin"+(memory.pinned?" pinned":"");
+    pin.textContent=memory.pinned?"⭐ مثبتة":"☆ تثبيت";
+    pin.onclick=()=>togglePin(memory.id);
 
-empty.textContent=memories.length===0 " . ماكو ذكريات محفوظة حاليا "?
+    const edit=document.createElement("button");
+    edit.type="button";
+    edit.className="secondary";
+    edit.textContent="تعديل الذكرى";
+    edit.onclick=()=>editMemory(memory.id,item);
 
-" . ما لقينا ذكريات تطابق البحث أو التصنيف" :
+    const date=document.createElement("small");
+    date.className="memory-date";
+    date.textContent=memory.createdAt
+      ?new Date(memory.createdAt).toLocaleString("ar-IQ")
+      :"";
 
-memoryList.appendChild(empty);
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.className="danger";
+    remove.textContent="حذف الذكرى";
+    remove.onclick=()=>deleteMemory(memory.id);
 
-return;
+    item.append(
+      heading,category,summary,show,pin,edit,details,date,remove
+    );
 
+    memoryList.appendChild(item);
+  });
 }
 
-filtered.forEach(memory=>{
+/* تحديث الذاكرة عند البحث أو تغيير التصنيف */
+memorySearch.addEventListener("input",renderMemories);
+memoryFilter.addEventListener("change",renderMemories);
 
-const item=document.createElement("div");
-
-item.className="memory-item";
-
-const heading=document.createElement("div"); heading.className="memory-title"; heading.textContent=memory.title||
-
-memory.type||"s53";
-
-const category=document.createElement("div"); category.className="memory-meta"; " : التصنيف"=category.textContent
-
-(memory.category||memory.type||"äo2");
-
-const full=memory.details||memory.content||""; const preview=memory.summary||full;
-
-const summary=document.createElement("div"); summary.className="memory-summary"; summary.textContent=preview.length>140 ?preview.slice(0,140).trim()+"..." :preview;
-
-const details=document.createElement("div"); details.className="memory-details"; details.textContent=full;
-
-const show=document.createElement("button"); show.type="button"; show.className="secondary"; : " عرض التفاصيل "=show.textContent
-
-show.onclick=()=>{
-
-const opening=details.style.display!=="block"; details.style.display=opening?"block": "none"; show.textContent=opening?"c":"olal clas : " التفاصيل
-
-};
-
-const pin=document.createElement("button");
-
-pin.type="button";
-
-pin.className="memory-pin"+(memory.pinned?" pinned":"");pin.textContent=memory.pinned?"⭐ مثبتة":"☆ تثبيت";
-pin.onclick=()=>togglePin(memory.id);
-
-const edit=document.createElement("button");
-edit.type="button";
-edit.className="secondary";
-edit.textContent="تعديل الذكرى";
-edit.onclick=()=>editMemory(memory.id,item);
-
-const date=document.createElement("small");
-date.className="memory-date";
-date.textContent=new Date(memory.createdAt).toLocaleString("ar-IQ");
-
-const remove=document.createElement("button");
-remove.type="button";
-remove.className="danger";
-remove.textContent="حذف الذكرى";
-remove.onclick=()=>deleteMemory(memory.id);
-
-item.append(
-  heading,
-  category,
-  summary,
-  show,
-  pin,
-  edit,
-  details,
-  date,
-  remove
-);
-
-memoryList.appendChild(item);
-});
- }
-
+/* عرض الذكريات عند فتح التطبيق */
+renderMemories();
