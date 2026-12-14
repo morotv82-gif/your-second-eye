@@ -1,146 +1,202 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090d18">
-  <title>Your Second Eye</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #090d18;
-      color: #f5f7ff;
-      font-family: system-ui, sans-serif;
-      display: flex;
-      justify-content: center;
-    }
-    main {
-      width: 100%;
-      max-width: 480px;
-      padding: 28px 20px;
-    }
-    header { text-align: center; margin: 35px 0; }
-    .eye { font-size: 48px; }
-    h1 { font-size: 27px; margin: 10px 0; }
-    .subtitle { color: #9ba8c5; font-size: 14px; }
-    .panel {
-      background: #131b2d;
-      border: 1px solid #26334c;
-      border-radius: 20px;
-      padding: 18px;
-      margin: 18px 0;
-    }
-    video, canvas {
-      width: 100%;
-      border-radius: 14px;
-      display: none;
-      background: #050811;
-    }
-    button {
-      width: 100%;
-      border: 0;
-      border-radius: 13px;
-      padding: 15px;
-      margin-top: 12px;
-      background: #667cff;
-      color: white;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.secondary { background: #26334c; }
-    #status {
-      color: #aab7d3;
-      text-align: center;
-      font-size: 13px;
-      margin-top: 16px;
-    }
-    footer {
-      text-align: center;
-      color: #66738e;
-      font-size: 12px;
-      margin-top: 35px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>Your Second Eye</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#090d18;color:#f5f7ff;
+ font-family:system-ui,sans-serif;display:flex;justify-content:center
+}
+main{width:100%;max-width:480px;padding:24px 18px}
+header{text-align:center;margin:25px 0}
+.eye{font-size:48px}
+h1{font-size:27px;margin:8px}
+.subtitle{color:#9ba8c5;font-size:14px}
+.panel{
+ background:#131b2d;border:1px solid #26334c;
+ border-radius:20px;padding:18px;margin:16px 0
+}
+video,canvas{
+ width:100%;border-radius:14px;background:#050811;
+ display:none
+}
+button{
+ width:100%;border:0;border-radius:13px;padding:15px;
+ margin-top:11px;background:#667cff;color:white;
+ font-size:15px;font-weight:700
+}
+button.secondary{background:#26334c}
+button:disabled{opacity:.5}
+input{
+ width:100%;padding:14px;border-radius:12px;
+ border:1px solid #35435e;background:#090d18;
+ color:white;font-size:15px;margin-top:10px
+}
+#status{
+ color:#aab7d3;text-align:center;font-size:13px;
+ margin-top:15px;white-space:pre-wrap
+}
+#result{
+ display:none;margin-top:15px;padding:14px;
+ border-radius:12px;background:#090d18;
+ color:#e4eaff;line-height:1.7;
+ white-space:pre-wrap;overflow-wrap:anywhere
+}
+footer{text-align:center;color:#66738e;font-size:12px;margin:30px 0}
+</style>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="eye">👁️</div>
-      <h1>Your Second Eye</h1>
-      <p class="subtitle">See more. Understand deeper. Remember what matters.</p>
-    </header><section class="panel">
-  <h3>Live Vision</h3>
-  <p class="subtitle">Share what you see with your AI assistant.</p>
-  <video id="camera" autoplay playsinline></video>
-  <canvas id="snapshot"></canvas>
-  <button id="start">Open Camera</button>
-  <button id="capture" class="secondary" hidden>Capture Image</button>
-  <button id="stop" class="secondary" hidden>Turn Off Camera</button>
-  <p id="status">Camera is off. Your privacy comes first.</p>
+<main>
+<header>
+<div class="eye">👁️</div>
+<h1>Your Second Eye</h1>
+<p class="subtitle">See more. Understand deeper. Remember what matters.</p>
+</header>
+
+<section class="panel">
+<h3>Live Vision</h3>
+<p class="subtitle">Share what you see with your AI assistant.</p>
+
+<video id="camera" autoplay playsinline></video>
+<canvas id="snapshot"></canvas>
+
+<button id="start">Open Camera</button>
+<button id="capture" class="secondary" hidden>Capture Image</button>
+<button id="stop" class="secondary" hidden>Turn Off Camera</button>
 </section>
 
 <section class="panel">
-  <h3>Deep Analysis</h3>
-  <p class="subtitle">Image understanding and intelligent research are coming soon.</p>
+<h3>Deep Analysis 🧠</h3>
+<p class="subtitle">Ask Gemini to understand the captured image.</p>
+
+<input id="question" type="text"
+ placeholder="Ask something about this image...">
+
+<button id="analyze">Analyze Image</button>
+
+<p id="status">Ready. Capture an image to begin.</p>
+<div id="result"></div>
 </section>
 
 <section class="panel">
-  <h3>Persistent Memory</h3>
-  <p class="subtitle">Your memories will only be saved with your permission.</p>
+<h3>Persistent Memory</h3>
+<p class="subtitle">Your memories will only be saved with your permission.</p>
 </section>
 
-<footer>Your Second Eye · Early Prototype</footer>
+<footer>Your Second Eye · AI Prototype</footer>
+</main>
 
-  </main>  <script>
-    const camera = document.getElementById("camera");
-    const canvas = document.getElementById("snapshot");
-    const start = document.getElementById("start");
-    const capture = document.getElementById("capture");
-    const stop = document.getElementById("stop");
-    const status = document.getElementById("status");
+<script>
+const API_URL =
+"https://round-rice-57b4.alkazale1833.workers.dev";
 
-    let stream = null;
+const camera=document.getElementById("camera");
+const canvas=document.getElementById("snapshot");
+const start=document.getElementById("start");
+const capture=document.getElementById("capture");
+const stop=document.getElementById("stop");
+const analyze=document.getElementById("analyze");
+const status=document.getElementById("status");
+const result=document.getElementById("result");
+const question=document.getElementById("question");
 
-    start.onclick = async () => {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-          audio: false
-        });
+let stream=null;
 
-        camera.srcObject = stream;
-        camera.style.display = "block";
-        start.hidden = true;
-        capture.hidden = false;
-        stop.hidden = false;
-        status.textContent = "Camera is active. You control what you share.";
-      } catch (error) {
-        status.textContent = "Camera access failed. Check permissions and use HTTPS.";
-      }
-    };
+start.onclick=async()=>{
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:"environment"},
+   audio:false
+  });
+  camera.srcObject=stream;
+  camera.style.display="block";
+  canvas.style.display="none";
+  start.hidden=true;
+  capture.hidden=false;
+  stop.hidden=false;
+  status.textContent="Camera is active.";
+ }catch(e){
+  status.textContent="Camera access failed. Check permissions.";
+ }
+};
 
-    capture.onclick = () => {
-      if (!camera.videoWidth) return;
+capture.onclick=()=>{
+ if(!camera.videoWidth)return;
 
-      canvas.width = camera.videoWidth;
-      canvas.height = camera.videoHeight;
-      canvas.getContext("2d").drawImage(camera, 0, 0);
-      canvas.style.display = "block";
-      status.textContent = "Image captured locally. AI analysis is not connected yet.";
-    };
+ const maxWidth=1280;
+ const scale=Math.min(1,maxWidth/camera.videoWidth);
 
-    stop.onclick = () => {
-      if (stream) stream.getTracks().forEach(track => track.stop());
-      stream = null;
-      camera.srcObject = null;
-      camera.style.display = "none";
-      canvas.style.display = "none";
-      start.hidden = false;
-      capture.hidden = true;
-      stop.hidden = true;
-      status.textContent = "Camera is off.";
-    };
-  </script></body>
+ canvas.width=Math.round(camera.videoWidth*scale);
+ canvas.height=Math.round(camera.videoHeight*scale);
+
+ canvas.getContext("2d").drawImage(
+  camera,0,0,canvas.width,canvas.height
+ );
+
+ canvas.style.display="block";
+ result.style.display="none";
+ status.textContent="Image captured. Ready for AI analysis.";
+};
+
+stop.onclick=()=>{
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ stream=null;
+ camera.srcObject=null;
+ camera.style.display="none";
+ canvas.style.display="none";
+ start.hidden=false;
+ capture.hidden=true;
+ stop.hidden=true;
+ status.textContent="Camera is off.";
+};
+
+analyze.onclick=async()=>{
+ if(!canvas.width){
+  status.textContent="Capture an image first.";
+  return;
+ }
+
+ analyze.disabled=true;
+ result.style.display="none";
+ status.textContent="Sending image to Gemini... Please wait.";
+
+ try{
+  const dataURL=canvas.toDataURL("image/jpeg",0.78);
+  const imageBase64=dataURL.split(",")[1];
+
+  const response=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    imageBase64,
+    mimeType:"image/jpeg",
+    prompt:question.value.trim() ||
+     "Describe this image clearly. Identify visible objects and important details. If uncertain, say so."
+   })
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(
+    data.details || data.error || "Server request failed: "+response.status
+   );
+  }
+
+  result.textContent=data.answer;
+  result.style.display="block";
+  status.textContent="Analysis completed successfully.";
+
+ }catch(error){
+  status.textContent="Analysis failed: "+error.message;
+ }finally{
+  analyze.disabled=false;
+ }
+};
+</script>
+</body>
 </html>
