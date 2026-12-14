@@ -134,6 +134,21 @@ footer{text-align:center;color:#66738e;font-size:12px;margin:30px 0}
 <button id="save-note">حفظ الملاحظة</button>
 
 <div id="memory-count">عدد الذكريات: 0</div>
+
+<!-- البحث والتصفية -->
+<input id="memory-search" type="search"
+ placeholder="🔎 ابحث في ذكرياتك...">
+
+<select id="memory-filter">
+ <option value="الكل">جميع التصنيفات</option>
+ <option value="معلومة">معلومة</option>
+ <option value="تفضيل">تفضيل</option>
+ <option value="جهاز">جهاز</option>
+ <option value="مشروع">مشروع</option>
+ <option value="مؤقت">مؤقت</option>
+ <option value="ملاحظة">ملاحظة</option>
+</select>
+
 <div id="memory-list"></div>
 
 <div class="panel">
@@ -194,6 +209,9 @@ const clearMemory=document.getElementById("clear-memory");
 const exportMemory=document.getElementById("export-memory");
 const importMemory=document.getElementById("import-memory");
 const memoryFile=document.getElementById("memory-file");
+
+const memorySearch=document.getElementById("memory-search");
+const memoryFilter=document.getElementById("memory-filter");
 
 let stream=null;
 let lastAnalysis="";
@@ -479,8 +497,8 @@ memoryFile.onchange=async()=>{
    throw new Error("حجم الملف أكبر من الحد المسموح (10 ميغابايت).");
   }
 
-  const text=await file.text();
-  const backup=JSON.parse(text);
+  const fileText=await file.text();
+  const backup=JSON.parse(fileText);
 
   if(!backup||!Array.isArray(backup.memories)){
    throw new Error("الملف غير صالح أو لا يحتوي على ذكريات.");
@@ -556,21 +574,48 @@ function deleteMemory(id){
  if(saveMemories(memories))renderMemories();
 }
 
-// عرض الذكريات بصورة مختصرة
+// عرض الذكريات مع البحث والتصفية
 function renderMemories(){
  const memories=getMemories();
  memoryList.replaceChildren();
+
  memoryCount.textContent="عدد الذكريات: "+memories.length;
 
- if(memories.length===0){
+ const searchTerm=memorySearch.value.trim().toLowerCase();
+ const selectedCategory=memoryFilter.value;
+
+ const filteredMemories=memories.filter(memory=>{
+  const title=memory.title||memory.type||"ذكرى";
+  const category=memory.category||memory.type||"معلومة";
+  const fullText=memory.details||memory.content||"";
+  const summary=memory.summary||"";
+
+  const searchableText=[
+   title,category,summary,fullText
+  ].join(" ").toLowerCase();
+
+  const matchesSearch=searchableText.includes(searchTerm);
+
+  const matchesCategory=
+   selectedCategory==="الكل"||
+   category===selectedCategory;
+
+  return matchesSearch&&matchesCategory;
+ });
+
+ if(filteredMemories.length===0){
   const empty=document.createElement("div");
   empty.id="memory-empty";
-  empty.textContent="ماكو ذكريات محفوظة حالياً.";
+
+  empty.textContent=memories.length===0
+   ?"ماكو ذكريات محفوظة حالياً."
+   :"ما لقينا ذكريات تطابق البحث أو التصنيف.";
+
   memoryList.appendChild(empty);
   return;
  }
 
- memories.forEach(memory=>{
+ filteredMemories.forEach(memory=>{
   const item=document.createElement("div");
   item.className="memory-item";
 
@@ -631,6 +676,12 @@ function renderMemories(){
   memoryList.appendChild(item);
  });
 }
+
+// البحث الفوري
+memorySearch.addEventListener("input",renderMemories);
+
+// تغيير التصنيف
+memoryFilter.addEventListener("change",renderMemories);
 
 // مسح جميع الذكريات
 clearMemory.onclick=()=>{
