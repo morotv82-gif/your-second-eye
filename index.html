@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,46 +8,112 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;min-height:100vh;background:#090d18;color:#f5f7ff;
- font-family:system-ui,sans-serif;display:flex;justify-content:center
+ margin:0;
+ min-height:100vh;
+ background:#090d18;
+ color:#f5f7ff;
+ font-family:system-ui,sans-serif;
+ display:flex;
+ justify-content:center
 }
-main{width:100%;max-width:480px;padding:24px 18px}
-header{text-align:center;margin:25px 0}
+
+main{
+ width:100%;
+ max-width:480px;
+ padding:24px 18px
+}
+
+header{
+ text-align:center;
+ margin:25px 0
+}
+
 .eye{font-size:48px}
-h1{font-size:27px;margin:8px}
-.subtitle{color:#9ba8c5;font-size:14px}
-.panel{
- background:#131b2d;border:1px solid #26334c;
- border-radius:20px;padding:18px;margin:16px 0
+
+h1{
+ font-size:27px;
+ margin:8px
 }
+
+.subtitle{
+ color:#9ba8c5;
+ font-size:14px
+}
+
+.panel{
+ background:#131b2d;
+ border:1px solid #26334c;
+ border-radius:20px;
+ padding:18px;
+ margin:16px 0
+}
+
 video,canvas{
- width:100%;border-radius:14px;background:#050811;
+ width:100%;
+ border-radius:14px;
+ background:#050811;
  display:none
 }
+
 button{
- width:100%;border:0;border-radius:13px;padding:15px;
- margin-top:11px;background:#667cff;color:white;
- font-size:15px;font-weight:700
+ width:100%;
+ border:0;
+ border-radius:13px;
+ padding:15px;
+ margin-top:11px;
+ background:#667cff;
+ color:white;
+ font-size:15px;
+ font-weight:700
 }
-button.secondary{background:#26334c}
-button:disabled{opacity:.5}
+
+button.secondary{
+ background:#26334c
+}
+
+button:disabled{
+ opacity:.5
+}
+
 input{
- width:100%;padding:14px;border-radius:12px;
- border:1px solid #35435e;background:#090d18;
- color:white;font-size:15px;margin-top:10px
+ width:100%;
+ padding:14px;
+ border-radius:12px;
+ border:1px solid #35435e;
+ background:#090d18;
+ color:white;
+ font-size:15px;
+ margin-top:10px
 }
+
 #status{
- color:#aab7d3;text-align:center;font-size:13px;
- margin-top:15px;white-space:pre-wrap
+ color:#aab7d3;
+ text-align:center;
+ font-size:13px;
+ margin-top:15px;
+ white-space:pre-wrap
 }
+
 #result{
- display:none;margin-top:15px;padding:14px;
- border-radius:12px;background:#090d18;
- color:#e4eaff;line-height:1.7;
- white-space:pre-wrap;overflow-wrap:anywhere
+ display:none;
+ margin-top:15px;
+ padding:14px;
+ border-radius:12px;
+ background:#090d18;
+ color:#e4eaff;
+ line-height:1.9;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere
 }
-footer{text-align:center;color:#66738e;font-size:12px;margin:30px 0}
+
+footer{
+ text-align:center;
+ color:#66738e;
+ font-size:12px;
+ margin:30px 0
+}
 </style>
 </head>
 
@@ -58,44 +123,48 @@ footer{text-align:center;color:#66738e;font-size:12px;margin:30px 0}
 <header>
 <div class="eye">👁️</div>
 <h1>Your Second Eye</h1>
-<p class="subtitle">See more. Understand deeper. Remember what matters.</p>
+<p class="subtitle">شوف أكثر، افهم بعمق، وتذكّر المهم.</p>
 </header>
 
 <section class="panel">
-<h3>Live Vision</h3>
-<p class="subtitle">Share what you see with your AI assistant.</p>
+<h3>الرؤية المباشرة</h3>
+<p class="subtitle">شارك المشهد الذي تراه مع مساعدك الذكي.</p>
 
 <video id="camera" autoplay playsinline></video>
 <canvas id="snapshot"></canvas>
 
-<button id="start">Open Camera</button>
-<button id="capture" class="secondary" hidden>Capture Image</button>
-<button id="stop" class="secondary" hidden>Turn Off Camera</button>
+<button id="start">تشغيل الكاميرا</button>
+<button id="capture" class="secondary" hidden>التقاط صورة</button>
+<button id="stop" class="secondary" hidden>إيقاف الكاميرا</button>
 </section>
 
 <section class="panel">
-<h3>Deep Analysis 🧠</h3>
-<p class="subtitle">Ask Gemini to understand the captured image.</p>
+<h3>التحليل العميق 🧠</h3>
+<p class="subtitle">اسأل Gemini عن الصورة الملتقطة.</p>
 
-<input id="question" type="text"
- placeholder="Ask something about this image...">
+<input
+ id="question"
+ type="text"
+ placeholder="اسأل عن أي شيء ظاهر بالصورة..."
+>
 
-<button id="analyze">Analyze Image</button>
+<button id="analyze">حلّل الصورة</button>
 
-<p id="status">Ready. Capture an image to begin.</p>
+<p id="status">جاهز. التقط صورة حتى نبدأ.</p>
 <div id="result"></div>
 </section>
 
 <section class="panel">
-<h3>Persistent Memory</h3>
-<p class="subtitle">Your memories will only be saved with your permission.</p>
+<h3>الذاكرة المستمرة</h3>
+<p class="subtitle">لن تُحفظ ذكرياتك إلا بموافقتك.</p>
 </section>
 
-<footer>Your Second Eye · AI Prototype</footer>
+<footer>Your Second Eye · نموذج تجريبي للذكاء الاصطناعي</footer>
 
 </main>
 
 <script>
+
 const API_URL =
 "https://round-rice-57b4.alkazale1833.workers.dev";
 
@@ -111,8 +180,12 @@ const question=document.getElementById("question");
 
 let stream=null;
 
+
+// تشغيل الكاميرا
+
 start.onclick=async()=>{
  try{
+
   stream=await navigator.mediaDevices.getUserMedia({
    video:{facingMode:"environment"},
    audio:false
@@ -126,37 +199,67 @@ start.onclick=async()=>{
   capture.hidden=false;
   stop.hidden=false;
 
-  status.textContent="Camera is active.";
+  status.textContent="الكاميرا تعمل.";
 
  }catch(e){
-  status.textContent="Camera access failed. Check permissions.";
+
+  status.textContent=
+  "تعذّر تشغيل الكاميرا. تحقق من الأذونات.";
+
  }
 };
 
+
+// التقاط صورة
+
 capture.onclick=()=>{
+
  if(!camera.videoWidth)return;
 
  const maxWidth=1280;
- const scale=Math.min(1,maxWidth/camera.videoWidth);
 
- canvas.width=Math.round(camera.videoWidth*scale);
- canvas.height=Math.round(camera.videoHeight*scale);
+ const scale=Math.min(
+  1,
+  maxWidth/camera.videoWidth
+ );
+
+ canvas.width=Math.round(
+  camera.videoWidth*scale
+ );
+
+ canvas.height=Math.round(
+  camera.videoHeight*scale
+ );
 
  canvas.getContext("2d").drawImage(
-  camera,0,0,canvas.width,canvas.height
+  camera,
+  0,
+  0,
+  canvas.width,
+  canvas.height
  );
 
  canvas.style.display="block";
+
  result.style.display="none";
 
- status.textContent="Image captured. Ready for AI analysis.";
+ status.textContent=
+ "تم التقاط الصورة. جاهزة للتحليل.";
+
 };
 
+
+// إيقاف الكاميرا
+
 stop.onclick=()=>{
- if(stream)stream.getTracks().forEach(t=>t.stop());
+
+ if(stream){
+  stream.getTracks().forEach(t=>t.stop());
+ }
 
  stream=null;
  camera.srcObject=null;
+
  camera.style.display="none";
  canvas.style.display="none";
 
@@ -164,70 +267,127 @@ stop.onclick=()=>{
  capture.hidden=true;
  stop.hidden=true;
 
- status.textContent="Camera is off.";
+ status.textContent="الكاميرا متوقفة.";
+
 };
 
+
+// تحليل الصورة
+
 analyze.onclick=async()=>{
+
  if(!canvas.width){
-  status.textContent="Capture an image first.";
+
+  status.textContent="التقط صورة أولاً.";
   return;
+
  }
 
  analyze.disabled=true;
+
  result.style.display="none";
- status.textContent="Sending image to Gemini... Please wait.";
+
+ status.textContent=
+ "جارٍ إرسال الصورة للتحليل... انتظر قليلاً.";
 
  try{
-  const dataURL=canvas.toDataURL("image/jpeg",0.78);
+
+  const dataURL=canvas.toDataURL(
+   "image/jpeg",
+   0.78
+  );
+
   const imageBase64=dataURL.split(",")[1];
 
   const userQuestion=question.value.trim();
 
-  const finalPrompt = userQuestion
-    ? userQuestion
-    : "Describe this image clearly. Identify visible objects and important details. If uncertain, say so.";
+  const finalPrompt=userQuestion
+   ? userQuestion
+   : "اشرح محتوى الصورة بالتفصيل، واذكر الأشياء الظاهرة والتفاصيل المهمة، وإذا لم تكن متأكداً من شيء فاذكر ذلك.";
 
-  const languageInstruction = `
-IMPORTANT RESPONSE LANGUAGE RULE:
-Respond in exactly the same language used in the user's question.
-Preserve the user's dialect when possible.
-If the question is in Iraqi Arabic, respond naturally in Iraqi Arabic.
-If it is in Modern Standard Arabic, respond in Modern Standard Arabic.
-If it is in English, respond in English.
-Do not switch to English just because technical terms appear.
-Keep technical terms in English when useful, and explain them in the user's language.
-If no question was provided, respond in clear Arabic.
+  const languageInstruction=`
+
+تعليمات إلزامية للغة الإجابة:
+
+1. أجب باللغة العربية فقط في جميع الحالات، مهما كانت لغة سؤال المستخدم.
+
+2. استخدم العربية الفصحى الواضحة، ويمكنك استخدام اللهجة العراقية إذا كان السؤال باللهجة العراقية.
+
+3. ممنوع كتابة أي كلمة أو جملة باللغة الإنجليزية ضمن الإجابة.
+
+4. إذا احتجت إلى ذكر مصطلح علمي أو طبي أو تقني أجنبي، فاستخدم مقابله أو معناه باللغة العربية واشرحه بالعربية فقط.
+
+5. لا تخلط العربية بالإنجليزية إطلاقاً، ولا تكتب ترجمة إنجليزية بين قوسين.
+
+6. حتى إذا كان السؤال مكتوباً بالكامل باللغة الإنجليزية، افهمه وأجب عنه باللغة العربية.
+
+7. أسماء الأشخاص والأماكن والعلامات التجارية الأجنبية تُكتب بحروف عربية قدر الإمكان.
+
+8. لا تستخدم عبارات إنجليزية في بداية الإجابة أو نهايتها.
+
+9. راجع إجابتك قبل إرسالها، واحذف أي كلمة أو جملة إنجليزية غير ضرورية.
+
+10. أرسل الإجابة النهائية باللغة العربية فقط.
+
+هذه التعليمات إلزامية ويجب تطبيقها على كامل الإجابة.
+
 `;
 
   const response=await fetch(API_URL,{
+
    method:"POST",
-   headers:{"Content-Type":"application/json"},
+
+   headers:{
+    "Content-Type":"application/json"
+   },
+
    body:JSON.stringify({
+
     imageBase64,
+
     mimeType:"image/jpeg",
-    prompt:finalPrompt + "\n\n" + languageInstruction
+
+    prompt:
+    finalPrompt+
+    "\n\n"+
+    languageInstruction
+
    })
+
   });
 
   const data=await response.json();
 
   if(!response.ok){
+
    throw new Error(
-    data.details || data.error || "Server request failed: "+response.status
+    data.details||
+    data.error||
+    "فشل طلب الخادم: "+response.status
    );
+
   }
 
   result.textContent=data.answer;
+
   result.style.display="block";
-  status.textContent="Analysis completed successfully.";
+
+  status.textContent=
+  "اكتمل التحليل بنجاح.";
 
  }catch(error){
-  status.textContent="Analysis failed: "+error.message;
+
+  status.textContent=
+  "فشل التحليل: "+error.message;
 
  }finally{
+
   analyze.disabled=false;
+
  }
+
 };
+
 </script>
 
 </body>
