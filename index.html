@@ -60,6 +60,13 @@ textarea{min-height:90px;resize:vertical}
 }
 .memory-meta{color:#8290ae;font-size:11px;margin-top:7px}
 .memory-date{color:#8290ae;font-size:11px;margin-top:8px}
+ .memory-pin{
+ background:#35415e;
+}
+.memory-pin.pinned{
+ background:#a87924;
+ color:#fff;
+}
 .memory-item button{padding:9px;font-size:13px}
 #memory-count{color:#aab7d3;font-size:13px;margin-top:12px}
 #memory-empty{
@@ -706,7 +713,18 @@ function editMemory(id,item){
 
  item.appendChild(form);
 }
+// تثبيت أو إلغاء تثبيت ذكرى
+function togglePin(id){
+ const memories=getMemories();
+ const memory=memories.find(m=>m.id===id);
+ if(!memory)return;
 
+ memory.pinned=!memory.pinned;
+
+ if(saveMemories(memories)){
+  renderMemories();
+ }
+ }
 // حذف ذكرى واحدة
 function deleteMemory(id){
  if(!confirm("تريد حذف هذه الذكرى؟"))return;
@@ -743,7 +761,11 @@ function renderMemories(){
 
   return matchesSearch&&matchesCategory;
  });
+filteredMemories.sort((a,b)=>
+ Number(!!b.pinned)-Number(!!a.pinned)
+);
 
+if(filteredMemories.length===0){
  if(filteredMemories.length===0){
   const empty=document.createElement("div");
   empty.id="memory-empty";
@@ -794,7 +816,11 @@ function renderMemories(){
    details.style.display=opening?"block":"none";
    showDetails.textContent=opening?"إخفاء التفاصيل":"عرض التفاصيل";
   };
-
+const pin=document.createElement("button");
+pin.type="button";
+pin.className="memory-pin"+(memory.pinned?" pinned":"");
+pin.textContent=memory.pinned?"⭐ مثبتة":"☆ تثبيت";
+pin.onclick=()=>togglePin(memory.id);
   const edit=document.createElement("button");
   edit.type="button";
   edit.className="secondary";
@@ -818,6 +844,7 @@ function renderMemories(){
   item.appendChild(category);
   item.appendChild(summary);
   item.appendChild(showDetails);
+  item.appendChild(pin);
   item.appendChild(edit);
   item.appendChild(details);
   item.appendChild(date);
