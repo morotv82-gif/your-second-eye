@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d18">
+  <title>Your Second Eye</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #090d18;
+      color: #f5f7ff;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+    main {
+      width: 100%;
+      max-width: 480px;
+      padding: 28px 20px;
+    }
+    header { text-align: center; margin: 35px 0; }
+    .eye { font-size: 48px; }
+    h1 { font-size: 27px; margin: 10px 0; }
+    .subtitle { color: #9ba8c5; font-size: 14px; }
+    .panel {
+      background: #131b2d;
+      border: 1px solid #26334c;
+      border-radius: 20px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+    video, canvas {
+      width: 100%;
+      border-radius: 14px;
+      display: none;
+      background: #050811;
+    }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 13px;
+      padding: 15px;
+      margin-top: 12px;
+      background: #667cff;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary { background: #26334c; }
+    #status {
+      color: #aab7d3;
+      text-align: center;
+      font-size: 13px;
+      margin-top: 16px;
+    }
+    footer {
+      text-align: center;
+      color: #66738e;
+      font-size: 12px;
+      margin-top: 35px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eye">👁️</div>
+      <h1>Your Second Eye</h1>
+      <p class="subtitle">See more. Understand deeper. Remember what matters.</p>
+    </header><section class="panel">
+  <h3>Live Vision</h3>
+  <p class="subtitle">Share what you see with your AI assistant.</p>
+  <video id="camera" autoplay playsinline></video>
+  <canvas id="snapshot"></canvas>
+  <button id="start">Open Camera</button>
+  <button id="capture" class="secondary" hidden>Capture Image</button>
+  <button id="stop" class="secondary" hidden>Turn Off Camera</button>
+  <p id="status">Camera is off. Your privacy comes first.</p>
+</section>
+
+<section class="panel">
+  <h3>Deep Analysis</h3>
+  <p class="subtitle">Image understanding and intelligent research are coming soon.</p>
+</section>
+
+<section class="panel">
+  <h3>Persistent Memory</h3>
+  <p class="subtitle">Your memories will only be saved with your permission.</p>
+</section>
+
+<footer>Your Second Eye · Early Prototype</footer>
+
+  </main>  <script>
+    const camera = document.getElementById("camera");
+    const canvas = document.getElementById("snapshot");
+    const start = document.getElementById("start");
+    const capture = document.getElementById("capture");
+    const stop = document.getElementById("stop");
+    const status = document.getElementById("status");
+
+    let stream = null;
+
+    start.onclick = async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+
+        camera.srcObject = stream;
+        camera.style.display = "block";
+        start.hidden = true;
+        capture.hidden = false;
+        stop.hidden = false;
+        status.textContent = "Camera is active. You control what you share.";
+      } catch (error) {
+        status.textContent = "Camera access failed. Check permissions and use HTTPS.";
+      }
+    };
+
+    capture.onclick = () => {
+      if (!camera.videoWidth) return;
+
+      canvas.width = camera.videoWidth;
+      canvas.height = camera.videoHeight;
+      canvas.getContext("2d").drawImage(camera, 0, 0);
+      canvas.style.display = "block";
+      status.textContent = "Image captured locally. AI analysis is not connected yet.";
+    };
+
+    stop.onclick = () => {
+      if (stream) stream.getTracks().forEach(track => track.stop());
+      stream = null;
+      camera.srcObject = null;
+      camera.style.display = "none";
+      canvas.style.display = "none";
+      start.hidden = false;
+      capture.hidden = true;
+      stop.hidden = true;
+      status.textContent = "Camera is off.";
+    };
+  </script></body>
+</html>
