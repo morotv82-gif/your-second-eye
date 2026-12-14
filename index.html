@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -65,6 +64,9 @@ textarea{min-height:90px;resize:vertical}
 #memory-count{color:#aab7d3;font-size:13px;margin-top:12px}
 #memory-empty{
  color:#8290ae;text-align:center;font-size:13px;padding:15px
+}
+.backup-info{
+ color:#aab7d3;font-size:12px;line-height:1.8;margin-top:8px
 }
 footer{text-align:center;color:#66738e;font-size:12px;margin:30px 0}
 </style>
@@ -134,6 +136,28 @@ footer{text-align:center;color:#66738e;font-size:12px;margin:30px 0}
 <div id="memory-count">عدد الذكريات: 0</div>
 <div id="memory-list"></div>
 
+<div class="panel">
+ <h3>النسخ الاحتياطي والاستعادة 🔐</h3>
+ <p class="subtitle">
+ احتفظ بنسخة من جميع ذكرياتك وتحليلاتك، واسترجعها عند الحاجة.
+ </p>
+
+ <button id="export-memory" class="secondary">
+ 📥 تصدير جميع الذكريات
+ </button>
+
+ <button id="import-memory" class="secondary">
+ 📤 استيراد الذكريات
+ </button>
+
+ <input id="memory-file" type="file"
+ accept=".json,application/json" hidden>
+
+ <p class="backup-info">
+ الاستيراد يدمج الذكريات الجديدة مع الحالية ولا يحذف ذكرياتك الموجودة.
+ </p>
+</div>
+
 <button id="clear-memory" class="danger">
 مسح جميع الذكريات
 </button>
@@ -166,6 +190,10 @@ const memoryCategory=document.getElementById("memory-category");
 const memoryList=document.getElementById("memory-list");
 const memoryCount=document.getElementById("memory-count");
 const clearMemory=document.getElementById("clear-memory");
+
+const exportMemory=document.getElementById("export-memory");
+const importMemory=document.getElementById("import-memory");
+const memoryFile=document.getElementById("memory-file");
 
 let stream=null;
 let lastAnalysis="";
@@ -399,6 +427,127 @@ saveNote.onclick=()=>{
  }
 };
 
+// تصدير نسخة احتياطية
+exportMemory.onclick=()=>{
+ const memories=getMemories();
+
+ if(memories.length===0){
+  alert("ماكو ذكريات حتى نصدرها.");
+  return;
+ }
+
+ const backup={
+  app:"Your Second Eye",
+  formatVersion:1,
+  exportedAt:new Date().toISOString(),
+  memories:memories
+ };
+
+ const json=JSON.stringify(backup,null,2);
+ const blob=new Blob([json],{
+  type:"application/json;charset=utf-8"
+ });
+
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+
+ const date=new Date().toISOString().slice(0,10);
+ link.href=url;
+ link.download="your-second-eye-backup-"+date+".json";
+
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+ alert("تم تجهيز النسخة الاحتياطية بنجاح. احتفظ بالملف في مكان آمن.");
+};
+
+// فتح اختيار ملف الاستعادة
+importMemory.onclick=()=>{
+ memoryFile.click();
+};
+
+// استيراد ودمج الذكريات
+memoryFile.onchange=async()=>{
+ const file=memoryFile.files[0];
+ if(!file)return;
+
+ try{
+  if(file.size>10*1024*1024){
+   throw new Error("حجم الملف أكبر من الحد المسموح (10 ميغابايت).");
+  }
+
+  const text=await file.text();
+  const backup=JSON.parse(text);
+
+  if(!backup||!Array.isArray(backup.memories)){
+   throw new Error("الملف غير صالح أو لا يحتوي على ذكريات.");
+  }
+
+  if(backup.formatVersion!==1||
+     backup.app!=="Your Second Eye"){
+   throw new Error("صيغة النسخة الاحتياطية غير معروفة.");
+  }
+
+  const imported=backup.memories;
+
+  const valid=imported.every(memory=>
+   memory&&
+   typeof memory==="object"&&
+   typeof memory.id==="string"&&
+   (
+    typeof memory.details==="string"||
+    typeof memory.content==="string"
+   )
+  );
+
+  if(!valid){
+   throw new Error("بعض الذكريات داخل الملف غير صالحة.");
+  }
+
+  const current=getMemories();
+  const existingIds=new Set(
+   current.map(memory=>memory.id)
+  );
+
+  const newMemories=imported.filter(memory=>
+   !existingIds.has(memory.id)
+  );
+
+  if(newMemories.length===0){
+   alert("كل الذكريات الموجودة بالملف محفوظة عندك مسبقاً. ماكو شيء جديد للاستيراد.");
+   return;
+  }
+
+  const confirmed=confirm(
+   "الملف يحتوي على "+imported.length+
+   " ذكرى.\n"+
+   "الذكريات الجديدة غير المكررة: "+newMemories.length+
+   "\n\nراح نضيف الذكريات الجديدة إلى ذكرياتك الحالية بدون حذف أي شيء. نكمل؟"
+  );
+
+  if(!confirmed)return;
+
+  const merged=[...newMemories,...current];
+
+  if(saveMemories(merged)){
+   renderMemories();
+   alert(
+    "تم الاستيراد بنجاح.\n"+
+    "عدد الذكريات المضافة: "+newMemories.length+
+    "\nعدد الذكريات الحالية: "+merged.length
+   );
+  }
+
+ }catch(error){
+  alert("تعذّر استيراد الملف:\n"+error.message);
+ }finally{
+  memoryFile.value="";
+ }
+};
+
 // حذف ذكرى واحدة
 function deleteMemory(id){
  if(!confirm("تريد حذف هذه الذكرى؟"))return;
@@ -434,8 +583,6 @@ function renderMemories(){
   category.textContent="التصنيف: "+(memory.category||memory.type||"معلومة");
 
   const fullText=memory.details||memory.content||"";
-
-  // عرض مقتطف قصير فقط من الملخص
   const previewSource=memory.summary||fullText;
   const previewLimit=140;
 
