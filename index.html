@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -433,7 +434,14 @@ function renderMemories(){
   category.textContent="التصنيف: "+(memory.category||memory.type||"معلومة");
 
   const fullText=memory.details||memory.content||"";
-  const shortText=memory.summary||fullText.slice(0,160);
+
+  // عرض مقتطف قصير فقط من الملخص
+  const previewSource=memory.summary||fullText;
+  const previewLimit=140;
+
+  const shortText=previewSource.length>previewLimit
+   ? previewSource.slice(0,previewLimit).trim()+"…"
+   : previewSource;
 
   const summary=document.createElement("div");
   summary.className="memory-summary";
