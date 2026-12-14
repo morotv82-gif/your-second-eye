@@ -564,7 +564,51 @@ memoryFile.onchange=async()=>{
   memoryFile.value="";
  }
 };
+// تعديل ذكرى موجودة
+function editMemory(id){
+ const memories=getMemories();
+ const memory=memories.find(m=>m.id===id);
+ if(!memory)return;
 
+ const newTitle=prompt(
+  "عدّل عنوان الذكرى:",
+  memory.title||""
+ );
+ if(newTitle===null)return;
+
+ const newCategory=prompt(
+  "عدّل التصنيف (معلومة، تفضيل، جهاز، مشروع، مؤقت، ملاحظة):",
+  memory.category||"معلومة"
+ );
+ if(newCategory===null)return;
+
+ const newSummary=prompt(
+  "عدّل الملخص:",
+  memory.summary||memory.details||memory.content||""
+ );
+ if(newSummary===null)return;
+
+ const newDetails=prompt(
+  "عدّل التفاصيل الكاملة:",
+  memory.details||memory.content||""
+ );
+ if(newDetails===null)return;
+
+ if(!newTitle.trim()||!newDetails.trim()){
+  alert("العنوان والتفاصيل لا يمكن أن يكونا فارغين.");
+  return;
+ }
+
+ memory.title=newTitle.trim();
+ memory.category=newCategory.trim()||"معلومة";
+ memory.summary=newSummary.trim();
+ memory.details=newDetails.trim();
+
+ if(saveMemories(memories)){
+  renderMemories();
+  alert("تم تعديل الذكرى بنجاح ✓");
+ }
+}
 // حذف ذكرى واحدة
 function deleteMemory(id){
  if(!confirm("تريد حذف هذه الذكرى؟"))return;
@@ -633,7 +677,10 @@ function renderMemories(){
   const shortText=previewSource.length>previewLimit
    ? previewSource.slice(0,previewLimit).trim()+"…"
    : previewSource;
-
+const edit=document.createElement("button");
+edit.className="secondary";
+edit.textContent="تعديل الذكرى";
+edit.onclick=()=>editMemory(memory.id);
   const summary=document.createElement("div");
   summary.className="memory-summary";
   summary.textContent=shortText;
@@ -668,6 +715,7 @@ function renderMemories(){
   item.appendChild(category);
   item.appendChild(summary);
   item.appendChild(showDetails);
+  item.appendChild(edit);
   item.appendChild(details);
   item.appendChild(date);
   item.appendChild(remove);
