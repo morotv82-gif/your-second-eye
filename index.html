@@ -61,12 +61,6 @@ textarea{min-height:90px;resize:vertical}
 .memory-meta{color:#8290ae;font-size:11px;margin-top:7px}
 .memory-date{color:#8290ae;font-size:11px;margin-top:8px}
 .memory-item button{padding:9px;font-size:13px}
-.memory-edit{
- display:none;margin-top:12px;padding:12px;
- border:1px solid #35435e;border-radius:12px;
- background:#131b2d
-}
-.memory-edit textarea{min-height:100px}
 #memory-count{color:#aab7d3;font-size:13px;margin-top:12px}
 #memory-empty{
  color:#8290ae;text-align:center;font-size:13px;padding:15px
@@ -579,104 +573,6 @@ function deleteMemory(id){
  if(saveMemories(memories))renderMemories();
 }
 
-// تعديل ذكرى موجودة
-function editMemory(id){
- const memories=getMemories();
- const memory=memories.find(m=>m.id===id);
-
- if(!memory)return;
-
- const item=document.querySelector(
-  '[data-memory-id="'+id+'"]'
- );
-
- if(!item)return;
-
- const editForm=item.querySelector(".memory-edit");
-
- // إظهار أو إخفاء نموذج التعديل
- if(editForm.style.display==="block"){
-  editForm.style.display="none";
-  return;
- }
-
- // إغلاق نماذج التعديل الأخرى
- document.querySelectorAll(".memory-edit").forEach(form=>{
-  form.style.display="none";
- });
-
- editForm.style.display="block";
-
- const titleInput=editForm.querySelector(".edit-title");
- const summaryInput=editForm.querySelector(".edit-summary");
- const detailsInput=editForm.querySelector(".edit-details");
- const categoryInput=editForm.querySelector(".edit-category");
-
- titleInput.value=memory.title||memory.type||"";
- summaryInput.value=memory.summary||memory.details||memory.content||"";
- detailsInput.value=memory.details||memory.content||"";
-
- const categories=[
-  "معلومة","تفضيل","جهاز","مشروع","مؤقت","ملاحظة"
- ];
-
- categoryInput.value=categories.includes(memory.category)
-  ? memory.category
-  : "معلومة";
-
- editForm.querySelector(".edit-save").onclick=()=>{
-  const newTitle=titleInput.value.trim();
-  const newSummary=summaryInput.value.trim();
-  const newDetails=detailsInput.value.trim();
-  const newCategory=categoryInput.value;
-
-  if(!newTitle){
-   alert("العنوان ما يصير يكون فارغ.");
-   titleInput.focus();
-   return;
-  }
-
-  if(!newSummary){
-   alert("اكتب ملخصاً للذكرى.");
-   summaryInput.focus();
-   return;
-  }
-
-  if(!newDetails){
-   alert("التفاصيل ما يصير تكون فارغة.");
-   detailsInput.focus();
-   return;
-  }
-
-  // تحديث بيانات الذكرى مع الحفاظ على ID وتاريخ الإنشاء
-  const updatedMemories=getMemories();
-
-  const index=updatedMemories.findIndex(m=>m.id===id);
-
-  if(index===-1){
-   alert("ما لقينا الذكرى المطلوبة.");
-   return;
-  }
-
-  updatedMemories[index]={
-   ...updatedMemories[index],
-   title:newTitle,
-   summary:newSummary,
-   details:newDetails,
-   category:newCategory
-  };
-
-  if(saveMemories(updatedMemories)){
-   renderMemories();
-   alert("تم تعديل الذكرى بنجاح ✓");
-  }
- };
-
- editForm.querySelector(".edit-cancel").onclick=()=>{
-  editForm.style.display="none";
- };
-}
-
 // عرض الذكريات مع البحث والتصفية
 function renderMemories(){
  const memories=getMemories();
@@ -721,7 +617,6 @@ function renderMemories(){
  filteredMemories.forEach(memory=>{
   const item=document.createElement("div");
   item.className="memory-item";
-  item.dataset.memoryId=memory.id;
 
   const heading=document.createElement("div");
   heading.className="memory-title";
@@ -757,25 +652,53 @@ function renderMemories(){
    showDetails.textContent=opening?"إخفاء التفاصيل":"عرض التفاصيل";
   };
 
-  // نموذج تعديل الذكرى
-  const editForm=document.createElement("div");
-  editForm.className="memory-edit";
+  const date=document.createElement("div");
+  date.className="memory-date";
+  const parsedDate=new Date(memory.createdAt);
+  date.textContent=isNaN(parsedDate.getTime())
+   ? ""
+   : parsedDate.toLocaleString("ar-IQ");
 
-  editForm.innerHTML=`
-   <h4>تعديل الذكرى ✏️</h4>
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="حذف هذه الذكرى";
+  remove.onclick=()=>deleteMemory(memory.id);
 
-   <label>العنوان</label>
-   <input class="edit-title" type="text"
-    placeholder="عنوان الذكرى">
+  item.appendChild(heading);
+  item.appendChild(category);
+  item.appendChild(summary);
+  item.appendChild(showDetails);
+  item.appendChild(details);
+  item.appendChild(date);
+  item.appendChild(remove);
 
-   <label>الملخص</label>
-   <textarea class="edit-summary"
-    placeholder="ملخص الذكرى"></textarea>
+  memoryList.appendChild(item);
+ });
+}
 
-   <label>التفاصيل الكاملة</label>
-   <textarea class="edit-details"
-    placeholder="التفاصيل الكاملة للذكرى"></textarea>
+// البحث الفوري
+memorySearch.addEventListener("input",renderMemories);
 
-   <label>التصنيف</label>
-   <select class="edit-category">
-    <option value="مع
+// تغيير التصنيف
+memoryFilter.addEventListener("change",renderMemories);
+
+// مسح جميع الذكريات
+clearMemory.onclick=()=>{
+ const memories=getMemories();
+
+ if(memories.length===0){
+  alert("ماكو ذكريات حتى تنمسح.");
+  return;
+ }
+
+ if(!confirm("هل أنت متأكد؟ سيتم حذف جميع الذكريات المحفوظة."))return;
+
+ if(saveMemories([]))renderMemories();
+};
+
+// تحميل الذاكرة عند فتح الموقع
+renderMemories();
+</script>
+
+</body>
+</html>
