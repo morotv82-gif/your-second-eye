@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090d18">
 <title>Your Second Eye</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -49,8 +51,10 @@ input{
 footer{text-align:center;color:#66738e;font-size:12px;margin:30px 0}
 </style>
 </head>
+
 <body>
 <main>
+
 <header>
 <div class="eye">👁️</div>
 <h1>Your Second Eye</h1>
@@ -88,6 +92,7 @@ footer{text-align:center;color:#66738e;font-size:12px;margin:30px 0}
 </section>
 
 <footer>Your Second Eye · AI Prototype</footer>
+
 </main>
 
 <script>
@@ -112,13 +117,17 @@ start.onclick=async()=>{
    video:{facingMode:"environment"},
    audio:false
   });
+
   camera.srcObject=stream;
   camera.style.display="block";
   canvas.style.display="none";
+
   start.hidden=true;
   capture.hidden=false;
   stop.hidden=false;
+
   status.textContent="Camera is active.";
+
  }catch(e){
   status.textContent="Camera access failed. Check permissions.";
  }
@@ -139,18 +148,22 @@ capture.onclick=()=>{
 
  canvas.style.display="block";
  result.style.display="none";
+
  status.textContent="Image captured. Ready for AI analysis.";
 };
 
 stop.onclick=()=>{
  if(stream)stream.getTracks().forEach(t=>t.stop());
+
  stream=null;
  camera.srcObject=null;
  camera.style.display="none";
  canvas.style.display="none";
+
  start.hidden=false;
  capture.hidden=true;
  stop.hidden=true;
+
  status.textContent="Camera is off.";
 };
 
@@ -168,14 +181,31 @@ analyze.onclick=async()=>{
   const dataURL=canvas.toDataURL("image/jpeg",0.78);
   const imageBase64=dataURL.split(",")[1];
 
+  const userQuestion=question.value.trim();
+
+  const finalPrompt = userQuestion
+    ? userQuestion
+    : "Describe this image clearly. Identify visible objects and important details. If uncertain, say so.";
+
+  const languageInstruction = `
+IMPORTANT RESPONSE LANGUAGE RULE:
+Respond in exactly the same language used in the user's question.
+Preserve the user's dialect when possible.
+If the question is in Iraqi Arabic, respond naturally in Iraqi Arabic.
+If it is in Modern Standard Arabic, respond in Modern Standard Arabic.
+If it is in English, respond in English.
+Do not switch to English just because technical terms appear.
+Keep technical terms in English when useful, and explain them in the user's language.
+If no question was provided, respond in clear Arabic.
+`;
+
   const response=await fetch(API_URL,{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
     imageBase64,
     mimeType:"image/jpeg",
-    prompt:question.value.trim() ||
-     "Describe this image clearly. Identify visible objects and important details. If uncertain, say so."
+    prompt:finalPrompt + "\n\n" + languageInstruction
    })
   });
 
@@ -193,10 +223,12 @@ analyze.onclick=async()=>{
 
  }catch(error){
   status.textContent="Analysis failed: "+error.message;
+
  }finally{
   analyze.disabled=false;
  }
 };
 </script>
+
 </body>
 </html>
