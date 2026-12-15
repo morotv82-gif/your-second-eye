@@ -597,7 +597,15 @@ footer{
     <h2>الإعدادات ⚙️</h2>
     <p>النسخ الاحتياطي وإدارة بياناتك.</p>
   </div>
-
+<div class="settings-item">
+  <h3>🧠 ربط الذاكرة بتحليل الصور</h3>
+  <p>يسمح للتطبيق باختيار الذكريات المرتبطة بسؤالك وإرسالها مع طلب التحليل. الذكريات غير المرتبطة لا تُرسل.</p>
+  <label style="display:flex;align-items:center;gap:10px;color:var(--text)">
+    <input id="memory-context-toggle" type="checkbox" style="width:20px;margin:0">
+    استخدام الذكريات أثناء التحليل
+  </label>
+  <p id="memory-context-status" class="muted">الميزة متوقفة حالياً.</p>
+</div>
   <div class="settings-item">
     <h3>📥 تصدير نسخة احتياطية</h3>
     <p>احفظ نسخة من جميع ذكرياتك في ملف JSON يمكنك الاحتفاظ به أو نقله لجهاز آخر.</p>
@@ -827,7 +835,126 @@ stop.addEventListener("click",() => {
 });
 
 window.addEventListener("pagehide",stopCamera);
+/* إعداد الذاكرة الذكية */
+const MEMORY_CONTEXT_KEY = "your_second_eye_use_memory_context_v1";
+const memoryContextToggle = $("memory-context-toggle");
+const memoryContextStatus = $("memory-context-status");
 
+function isMemoryContextEnabled() {
+  return localStorage.getItem(MEMORY_CONTEXT_KEY) === "true";
+}
+
+function updateMemoryContextUI() {
+  const enabled = isMemoryContextEnabled();
+  memoryContextToggle.checked = enabled;
+  memoryContextStatus.textContent = enabled
+    ? "الميزة مفعّلة. ستُرسل الذكريات المرتبطة فقط."
+    : "الميزة متوقفة حالياً.";
+}
+
+memoryContextToggle.addEventListener("change",() => {
+  const enabled = memoryContextToggle.checked;
+
+  try {
+    localStorage.setItem(MEMORY_CONTEXT_KEY,String(enabled));
+    updateMemoryContextUI();
+  } catch(error) {
+    memoryContextToggle.checked = false;
+    memoryContextStatus.textContent = "تعذّر حفظ الإعداد.";
+  }
+});
+
+/* تنظيف الكلمات الشائعة قبل المطابقة */
+function getSearchTokens(text) {
+  const ignored = new Set([
+    "شنو","شلون","ليش","وين","متى","هل","هذا","هذه",
+    "ذلك","التي","الذي","على","من","في","عن","الى",
+    "إلى","مع","ما","هو","هي","اريد","أريد","ممكن",
+    "يعني","لو","اذا","إذا","بعد","قبل","كل","بس",
+    "the","is","are","what","how","why","when","where",
+    "and","or","for","with","about","this","that"
+  ]);
+
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu," ")
+    .split(/\s+/)
+    .map(word => word.trim())
+    .filter(word => word.length > 1 && !ignored.has(word));
+}
+
+/* اختيار أقرب خمس ذكريات للسؤال */
+function findRelatedMemories(userQuestion) {
+  const tokens = [...new Set(getSearchTokens(userQuestion))];
+
+  if(!tokens.length) return [];
+
+  return getMemories()
+    .map(memory => {
+      const title = memory.title || memory.type || "";
+      const category = memory.category || "معلومة";
+      const summary = memory.summary || "";
+      const details = memory.details || memory.content || "";
+
+      const searchable = [title,category,summary,details]
+        .join(" ").toLowerCase();
+
+      let score = 0;
+
+      tokens.forEach(token => {
+        if(title.toLowerCase().includes(token)) score += 5;
+        else if(summary.toLowerCase().includes(token)) score += 3;
+        else if(details.toLowerCase().includes(token)) score += 1;
+        else if(category.toLowerCase().includes(token)) score += 1;
+      });
+
+      const normalized = searchable.replace(/\s+/g," ");
+
+      if(userQuestion.trim().length > 3 &&
+         normalized.includes(userQuestion.trim().toLowerCase())) {
+        score += 8;
+      }
+
+      return {memory,score};
+    })
+    .filter(item => item.score > 0)
+    .sort((a,b) => b.score-a.score)
+    .slice(0,5)
+    .map(item => item.memory);
+}
+
+/* بناء سياق محدود وآمن نسبياً */
+function buildMemoryContext(memories) {
+  if(!memories.length) return "";
+
+  const entries = memories.map((memory,index) => {
+    const title = memory.title || memory.type || "ذكرى";
+    const category = memory.category || "معلومة";
+    const details = memory.details || memory.content || "";
+    const summary = memory.summary || details;
+
+    return [
+      `${index+1}. العنوان: ${String(title).slice(0,120)}`,
+      `التصنيف: ${String(category).slice(0,40)}`,
+      `المحتوى: ${String(summary).slice(0,700)}`,
+      `التفاصيل: ${String(details).slice(0,1000)}`
+    ].join("\n");
+  });
+
+  return [
+    "ذكريات سابقة مرتبطة بسؤال المستخدم:",
+    ...entries,
+    "",
+    "تعليمات مهمة:",
+    "- استخدم هذه الذكريات كسياق مساعد فقط.",
+    "- لا تعتبرها دليلاً على ما يظهر في الصورة الحالية.",
+    "- إذا تعارضت الذكريات مع الصورة، وضّح التعارض.",
+    "- لا تفترض أن كل ذكرى ما زالت صحيحة.",
+    "- لا تكشف معلومات غير مرتبطة بالسؤال."
+  ].join("\n");
+}
+
+updateMemoryContextUI();
 /* تحليل الصورة */
 analyze.addEventListener("click",async() => {
   if(!canvas.width) {
@@ -844,10 +971,27 @@ analyze.addEventListener("click",async() => {
     const imageBase64 = canvas.toDataURL("image/jpeg",0.8).split(",")[1];
     const userQuestion = question.value.trim();
 
-    const prompt = (userQuestion ||
-      "اشرح محتوى الصورة بالتفصيل واذكر الأشياء الظاهرة والتفاصيل المهمة.") +
-      "\n\nأجب باللغة العربية. ميّز بين ما تراه فعلاً وما تستنتجه، ولا تختلق معلومات.";
+    const basePrompt = (userQuestion ||
+  "اشرح محتوى الصورة بالتفصيل واذكر الأشياء الظاهرة والتفاصيل المهمة.") +
+  "\n\nأجب باللغة العربية. ميّز بين ما تراه فعلاً وما تستنتجه، ولا تختلق معلومات.";
 
+let relatedMemories = [];
+let memoryContext = "";
+
+if(isMemoryContextEnabled() && userQuestion) {
+  relatedMemories = findRelatedMemories(userQuestion);
+  memoryContext = buildMemoryContext(relatedMemories);
+}
+
+const prompt = memoryContext
+  ? basePrompt + "\n\n" + memoryContext
+  : basePrompt;
+
+if(isMemoryContextEnabled() && userQuestion) {
+  status.textContent = relatedMemories.length
+    ? `وجدت ${relatedMemories.length} ذكريات مرتبطة. جارٍ التحليل...`
+    : "لم أجد ذكريات مرتبطة. جارٍ التحليل العادي...";
+}
     const response = await fetch(API_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json"},
