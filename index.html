@@ -174,7 +174,175 @@ footer{text-align:center;color:#66738e;font-size:11px;margin:25px}
 <div id="result"></div>
 <button id="save-analysis" class="secondary" hidden>حفظ نتيجة التحليل بالذاكرة</button>
 </div>
-</section>as.style.display = "none";
+</section>
+
+<!-- الذاكرة -->
+<section id="view-memory" class="app-view" hidden>
+<h2>🧠 الذاكرة</h2>
+<p class="subtitle">ذكرياتك وملاحظاتك بمكان واحد.</p>
+
+<div class="panel">
+<h3>إضافة ملاحظة</h3>
+<input id="memory-title" placeholder="عنوان مختصر للذكرى...">
+
+<select id="memory-category">
+<option>معلومة</option>
+<option>تفضيل</option>
+<option>جهاز</option>
+<option>مشروع</option>
+<option>مؤقت</option>
+<option>ملاحظة</option>
+</select>
+
+<textarea id="memory-note" placeholder="اكتب المعلومة التي تريد الاحتفاظ بها..."></textarea>
+<button id="save-note">حفظ الملاحظة</button>
+
+<div id="memory-count">عدد الذكريات: 0</div>
+<input id="memory-search" type="search" placeholder="🔎 ابحث في ذكرياتك...">
+
+<select id="memory-filter">
+<option value="الكل">جميع التصنيفات</option>
+<option>معلومة</option>
+<option>تفضيل</option>
+<option>جهاز</option>
+<option>مشروع</option>
+<option>مؤقت</option>
+<option>ملاحظة</option>
+</select>
+
+<div id="memory-list"></div>
+</div>
+</section>
+
+<!-- الإعدادات -->
+<section id="view-settings" class="app-view" hidden>
+<h2>⚙️ الإعدادات</h2>
+<p class="subtitle">النسخ الاحتياطي وإدارة البيانات.</p>
+
+<div class="panel">
+<h3>النسخ الاحتياطي والاستعادة 🔐</h3>
+<button id="export-memory" class="secondary">📥 تصدير جميع الذكريات</button>
+<button id="import-memory" class="secondary">📤 استيراد الذكريات</button>
+<input id="memory-file" type="file" accept=".json,application/json" hidden>
+<p class="subtitle">الاستيراد يدمج الذكريات الجديدة مع الحالية ولا يحذف ذكرياتك الموجودة.</p>
+</div>
+
+<div class="panel">
+<h3>إدارة البيانات</h3>
+<p id="settings-memory-count" class="subtitle">عدد الذكريات المحفوظة: 0</p>
+<button id="clear-memory" class="danger">مسح جميع الذكريات</button>
+</div>
+
+<div class="panel">
+<h3>حول التطبيق</h3>
+<p class="subtitle">Your Second Eye · الذكريات محفوظة محلياً بهذا المتصفح على جهازك.</p>
+</div>
+</section>
+
+<footer>Your Second Eye · عينك الثانية</footer>
+</main>
+
+<!-- التنقل -->
+<nav class="app-nav">
+<button data-view="home" class="active"><span>⌂</span>الرئيسية</button>
+<button data-view="analysis"><span>📷</span>التحليل</button>
+<button data-view="memory"><span>🧠</span>الذاكرة</button>
+<button data-view="settings"><span>⚙️</span>الإعدادات</button>
+</nav>
+
+<script>
+"use strict";
+
+(() => {
+
+const API_URL = "https://round-rice-57b4.alkazale1833.workers.dev";
+
+/* لا تغيّر هذا المفتاح أبداً حتى تبقى ذكرياتك القديمة */
+const MEMORY_KEY = "your_second_eye_memories_v1";
+
+const $ = id => document.getElementById(id);
+
+let stream = null;
+let lastAnalysis = "";
+
+const camera = $("camera");
+const canvas = $("snapshot");
+const start = $("start");
+const capture = $("capture");
+const stop = $("stop");
+const analyze = $("analyze");
+const status = $("status");
+const result = $("result");
+const question = $("question");
+const saveAnalysis = $("save-analysis");
+
+const memoryTitle = $("memory-title");
+const memoryNote = $("memory-note");
+const memoryCategory = $("memory-category");
+const memoryList = $("memory-list");
+const memoryCount = $("memory-count");
+const memorySearch = $("memory-search");
+const memoryFilter = $("memory-filter");
+
+/* التنقل */
+function showView(name) {
+ const allowed = ["home","analysis","memory","settings"].includes(name)
+  ? name : "home";
+
+ document.querySelectorAll(".app-view").forEach(view => {
+  view.hidden = view.id !== "view-" + allowed;
+ });
+
+ document.querySelectorAll(".app-nav [data-view]").forEach(button => {
+  button.classList.toggle("active",button.dataset.view === allowed);
+ });
+
+ if(allowed === "memory" || allowed === "settings") renderMemories();
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll(".app-nav [data-view]").forEach(button => {
+ button.addEventListener("click",() => showView(button.dataset.view));
+});
+
+document.querySelectorAll("[data-go]").forEach(button => {
+ button.addEventListener("click",() => showView(button.dataset.go));
+});
+
+/* الكاميرا */
+function stopCamera() {
+ if(stream) stream.getTracks().forEach(track => track.stop());
+
+ stream = null;
+ camera.srcObject = null;
+ camera.style.display = "none";
+
+ start.hidden = false;
+ capture.hidden = true;
+ stop.hidden = true;
+}
+
+start.addEventListener("click",async() => {
+
+ if(!navigator.mediaDevices?.getUserMedia) {
+  status.textContent = "المتصفح لا يدعم الكاميرا أو الموقع غير مفتوح عبر HTTPS.";
+  return;
+ }
+
+ start.disabled = true;
+
+ try {
+  stream = await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:{ideal:"environment"}},
+   audio:false
+  });
+
+  camera.srcObject = stream;
+  await camera.play();
+
+  camera.style.display = "block";
+  canvas.style.display = "none";
 
   start.hidden = true;
   capture.hidden = false;
@@ -762,3 +930,4 @@ initializeApp();
 </script>
 </body>
 </html>
+```
