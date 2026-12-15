@@ -869,7 +869,7 @@ const $ = id => document.getElementById(id);
 
 let stream = null;
 let lastAnalysis = "";
-
+let lastAnalysisImage = "";
 const camera = $("camera");
 const canvas = $("snapshot");
 const start = $("start");
@@ -1378,7 +1378,7 @@ analyze.addEventListener("click",async() => {
   try {
     const imageBase64 = canvas.toDataURL("image/jpeg",0.8).split(",")[1];
     const userQuestion = question.value.trim();
-
+lastAnalysisImage = compressMemoryImage(canvas);
     
 const basePrompt = (userQuestion ||
   "حلّل الصورة تحليلاً شاملاً، واشرح أهم ما يظهر فيها.") +
@@ -1543,12 +1543,12 @@ saveAnalysis.addEventListener("click",() => {
     lastAnalysis.slice(0,160);
 
   if(addMemory(
-    lastAnalysis,
-    title,
-    "معلومة",
-    summary,
-    lastAnalysisImage
-  )) {
+  lastAnalysis,
+  title,
+  "معلومة",
+  summary,
+  lastAnalysisImage
+)) {
     saveAnalysis.textContent = "تم الحفظ ✓";
     saveAnalysis.disabled = true;
   }
@@ -1599,7 +1599,43 @@ function makeIconButton(symbol,label,className,handler) {
   button.addEventListener("click",handler);
   return button;
 }
+/* عرض صورة الذكرى */
+function openMemoryImage(imageData) {
+  if(!imageData) return;
 
+  let viewer = $("memory-image-viewer");
+
+  if(!viewer) {
+    viewer = document.createElement("div");
+    viewer.id = "memory-image-viewer";
+    viewer.className = "memory-image-viewer";
+
+    const image = document.createElement("img");
+    image.alt = "صورة الذكرى";
+
+    const close = document.createElement("button");
+    close.className = "memory-image-close";
+    close.type = "button";
+    close.textContent = "×";
+    close.setAttribute("aria-label","إغلاق الصورة");
+
+    close.addEventListener("click",() => {
+      viewer.classList.remove("open");
+    });
+
+    viewer.addEventListener("click",event => {
+      if(event.target === viewer) {
+        viewer.classList.remove("open");
+      }
+    });
+
+    viewer.append(image,close);
+    document.body.append(viewer);
+  }
+
+  viewer.querySelector("img").src = imageData;
+  viewer.classList.add("open");
+}
 /* عرض الذكريات */
 function renderMemories() {
   const memories = getMemories();
