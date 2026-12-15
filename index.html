@@ -266,6 +266,9 @@ video,canvas{
 
 .camera-icon-btn:active{
   transform:scale(.93);
+}.camera-icon-btn[hidden],
+#capture[hidden]{
+  display:none !important;
 }
 #status{
   color:var(--muted);
@@ -598,6 +601,7 @@ footer{
   <div class="page-heading">
     <h2>تحليل الصور 📷</h2>
     <p>التقط صورة، اكتب سؤالك، واحصل على تحليل منظم.</p>
+  </div>
   <video id="camera" autoplay playsinline muted></video>
 
 <canvas id="snapshot"></canvas>
