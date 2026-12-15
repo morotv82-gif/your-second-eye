@@ -522,6 +522,65 @@ footer{
   .search-wrap{flex:1}
   .filter-row{width:190px}
 }
+  .memory-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.memory-image-icon {
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  border: 1px solid #5268a8;
+  border-radius: 8px;
+  background: #26375b;
+  color: #c6d6ff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.memory-image-icon:active {
+  transform: scale(.94);
+}
+
+.memory-image-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: #050914ed;
+}
+
+.memory-image-viewer.open {
+  display: flex;
+}
+
+.memory-image-viewer img {
+  display: block;
+  max-width: 100%;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.memory-image-close {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #26375b;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
 </style>
 </head>
 
@@ -1274,6 +1333,36 @@ function buildMemoryContext(memories) {
 }
 
 updateMemoryContextUI();
+  /* ضغط صورة الذكرى */
+function compressMemoryImage(sourceCanvas) {
+  const maxSize = 640;
+  const scale = Math.min(
+    1,
+    maxSize / Math.max(sourceCanvas.width,sourceCanvas.height)
+  );
+
+  const compressedCanvas = document.createElement("canvas");
+
+  compressedCanvas.width = Math.max(
+    1,
+    Math.round(sourceCanvas.width * scale)
+  );
+
+  compressedCanvas.height = Math.max(
+    1,
+    Math.round(sourceCanvas.height * scale)
+  );
+
+  compressedCanvas.getContext("2d").drawImage(
+    sourceCanvas,
+    0,
+    0,
+    compressedCanvas.width,
+    compressedCanvas.height
+  );
+
+  return compressedCanvas.toDataURL("image/jpeg",0.68);
+}
 /* تحليل الصورة */
 analyze.addEventListener("click",async() => {
   if(!canvas.width) {
@@ -1412,9 +1501,8 @@ function saveMemories(memories) {
 function newId() {
   return Date.now().toString() + "_" + Math.random().toString(36).slice(2);
 }
-
 /* إضافة ذكرى جديدة */
-function addMemory(details,title,category,summary) {
+function addMemory(details,title,category,summary,imageData = "") {
   const text = String(details || "").trim();
   const name = String(title || "").trim();
 
@@ -1422,14 +1510,20 @@ function addMemory(details,title,category,summary) {
 
   const memories = getMemories();
 
-  memories.unshift({
+  const memory = {
     id:newId(),
     title:name,
     summary:(summary || text).slice(0,160),
     details:text,
     category:category || "معلومة",
     createdAt:new Date().toISOString()
-  });
+  };
+
+  if(imageData) {
+    memory.imageData = imageData;
+  }
+
+  memories.unshift(memory);
 
   if(saveMemories(memories)) {
     renderMemories();
@@ -1438,7 +1532,6 @@ function addMemory(details,title,category,summary) {
 
   return false;
 }
-
 /* حفظ التحليل في الذاكرة */
 saveAnalysis.addEventListener("click",() => {
   if(!lastAnalysis.trim()) return;
@@ -1446,9 +1539,16 @@ saveAnalysis.addEventListener("click",() => {
   const title = prompt("اكتب عنواناً مختصراً للذكرى:");
   if(title === null || !title.trim()) return;
 
-  const summary = prompt("اكتب ملخصاً قصيراً:") || lastAnalysis.slice(0,160);
+  const summary = prompt("اكتب ملخصاً قصيراً:") ||
+    lastAnalysis.slice(0,160);
 
-  if(addMemory(lastAnalysis,title,"معلومة",summary)) {
+  if(addMemory(
+    lastAnalysis,
+    title,
+    "معلومة",
+    summary,
+    lastAnalysisImage
+  )) {
     saveAnalysis.textContent = "تم الحفظ ✓";
     saveAnalysis.disabled = true;
   }
@@ -1561,11 +1661,27 @@ function renderMemories() {
     const top = document.createElement("div");
     top.className = "memory-card-top";
 
-    const heading = makeTextElement(
-      "div",
-      "memory-title",
-      memory.title || memory.type || "ذكرى"
-    );
+    const titleWrap = document.createElement("div");
+titleWrap.className = "memory-title-wrap";
+
+const heading = makeTextElement(
+  "div",
+  "memory-title",
+  memory.title || memory.type || "ذكرى"
+);
+
+titleWrap.append(heading);
+
+if(memory.imageData) {
+  const imageButton = makeIconButton(
+    "▧",
+    "عرض صورة الذكرى",
+    "memory-image-icon",
+    () => openMemoryImage(memory.imageData)
+  );
+
+  titleWrap.append(imageButton);
+}
 
     const category = makeTextElement(
       "span",
