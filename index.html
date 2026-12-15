@@ -208,7 +208,22 @@ video,canvas{
   gap:18px;
   margin:15px 0;
 }
+.camera-toggle-slot{
+  position:relative;
+  width:58px;
+  height:58px;
+  flex:0 0 58px;
+}
 
+.camera-toggle-slot .camera-icon-btn{
+  position:absolute;
+  inset:0;
+}
+
+.switch-camera{
+  background:#475569;
+  color:white;
+}
 .camera-icon-btn{
   width:58px;
   height:58px;
@@ -583,11 +598,17 @@ footer{
   <div class="page-heading">
     <h2>تحليل الصور 📷</h2>
     <p>التقط صورة، اكتب سؤالك، واحصل على تحليل منظم.</p>
-  </div>
-<div class="panel">
-  <h3>مصدر الصورة</h3>
+  <video id="camera" autoplay playsinline muted></video>
 
-  <div class="camera-controls">
+<canvas id="snapshot"></canvas>
+
+<button id="capture" class="secondary-btn" hidden>
+  التقاط صورة
+</button>
+
+<div class="camera-controls">
+
+  <div class="camera-toggle-slot">
     <button id="start" class="camera-icon-btn start-camera"
             aria-label="تشغيل الكاميرا" title="تشغيل الكاميرا">
       <svg viewBox="0 0 24 24">
@@ -602,27 +623,28 @@ footer{
         <path d="m6 6 12 12M18 6 6 18"/>
       </svg>
     </button>
-
-    <label for="image-upload" class="camera-icon-btn upload-image"
-           title="اختيار صورة">
-      <svg viewBox="0 0 24 24">
-        <rect x="3" y="3" width="18" height="18" rx="3"/>
-        <circle cx="8.5" cy="8.5" r="1.5"/>
-        <path d="m21 15-5-5L5 21"/>
-        <path d="M12 5v6m-3-3h6"/>
-      </svg>
-    </label>
-
-    <input id="image-upload" type="file"
-           accept="image/*" hidden>
   </div>
 
-  <video id="camera" autoplay playsinline muted></video>
-  <canvas id="snapshot"></canvas>
-
-  <button id="capture" class="secondary-btn" hidden>
-    التقاط صورة
+  <button id="switch-camera" class="camera-icon-btn switch-camera"
+          aria-label="تبديل الكاميرا" title="تبديل الأمامية والخلفية" hidden>
+    <svg viewBox="0 0 24 24">
+      <path d="M20 7v5h-5M4 17v-5h5"/>
+      <path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/>
+    </svg>
   </button>
+
+  <label for="image-upload" class="camera-icon-btn upload-image"
+         title="اختيار أو استبدال صورة">
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="3"/>
+      <circle cx="8.5" cy="8.5" r="1.5"/>
+      <path d="m21 15-5-5L5 21"/>
+      <path d="M12 5v6m-3-3h6"/>
+    </svg>
+  </label>
+
+  <input id="image-upload" type="file"
+         accept="image/*" hidden>
 </div>
 </section>
 
@@ -836,27 +858,37 @@ document.addEventListener("keydown",event => {
 });
 
 /* الكاميرا */
-function stopCamera() {
-  if(stream) stream.getTracks().forEach(track => track.stop());
 
-  stream = null;
-  camera.srcObject = null;
-  camera.style.display = "none";
+const switchCamera = $("switch-camera");
 
-  start.hidden = false;
-  capture.hidden = true;
-  stop.hidden = true;
+const CAMERA_KEY = "your_second_eye_last_camera_v1";
+
+let currentCamera = localStorage.getItem(CAMERA_KEY);
+
+if(currentCamera !== "user" && currentCamera !== "environment") {
+  currentCamera = "environment";
 }
 
-start.addEventListener("click",async() => {
+async function openCamera() {
   if(!navigator.mediaDevices?.getUserMedia) {
-    status.textContent = "المتصفح لا يدعم الكاميرا أو الموقع غير مفتوح عبر HTTPS.";
+    status.textContent =
+      "المتصفح لا يدعم الكاميرا أو الموقع غير مفتوح عبر HTTPS.";
     return;
   }
 
-  start.disabled = true;try {
+  start.disabled = true;
+  switchCamera.disabled = true;
+
+  try {
+    if(stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+
     stream = await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:{ideal:"environment"}},
+      video:{
+        facingMode:{ideal:currentCamera}
+      },
       audio:false
     });
 
@@ -867,15 +899,80 @@ start.addEventListener("click",async() => {
     canvas.style.display = "none";
 
     start.hidden = true;
-    capture.hidden = false;
     stop.hidden = false;
+    capture.hidden = false;
+    switchCamera.hidden = false;
 
-    status.textContent = "الكاميرا تعمل.";
+    status.textContent =
+      currentCamera === "user"
+        ? "الكاميرا الأمامية تعمل."
+        : "الكاميرا الخلفية تعمل.";
 
   } catch(error) {
-    status.textContent = "تعذّر تشغيل الكاميرا: " + error.message;
+    if(stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+
+    camera.srcObject = null;
+
+    status.textContent =
+      "تعذّر تشغيل الكاميرا: " + error.message;
+
+    start.hidden = false;
+    stop.hidden = true;
+    capture.hidden = true;
+    switchCamera.hidden = true;
+
   } finally {
     start.disabled = false;
+    switchCamera.disabled = false;
+  }
+}
+
+function stopCamera() {
+  if(stream) {
+    stream.getTracks().forEach(track => track.stop());
+  }
+
+  stream = null;
+  camera.srcObject = null;
+  camera.style.display = "none";
+
+  start.hidden = false;
+  stop.hidden = true;
+  capture.hidden = true;
+  switchCamera.hidden = true;
+
+  start.disabled = false;
+  switchCamera.disabled = false;
+}
+
+/* تشغيل الكاميرا */
+start.addEventListener("click",openCamera);
+
+/* تبديل الأمامية والخلفية */
+switchCamera.addEventListener("click",async() => {
+  if(!stream || switchCamera.disabled) return;
+
+  const previousCamera = currentCamera;
+
+  currentCamera =
+    currentCamera === "environment" ? "user" : "environment";
+
+  switchCamera.disabled = true;
+
+  try {
+    await openCamera();
+
+    if(!stream) {
+      currentCamera = previousCamera;
+    } else {
+      localStorage.setItem(CAMERA_KEY,currentCamera);
+    }
+
+  } finally {
+    switchCamera.disabled = false;
   }
 });
 
@@ -896,14 +993,19 @@ capture.addEventListener("click",() => {
   );
 
   canvas.style.display = "block";
+
   result.style.display = "none";
   saveAnalysis.hidden = true;
   lastAnalysis = "";
 
-  status.textContent = "تم التقاط الصورة. جاهزة للتحليل.";
+  stopCamera();
+
+  status.textContent =
+    "تم التقاط الصورة. جاهزة للتحليل. تگدر تعيد التصوير أو تستبدلها.";
 });
-/* اختيار صورة من الجهاز */
-imageUpload.addEventListener("change", () => {
+
+/* اختيار أو استبدال صورة من الجهاز */
+imageUpload.addEventListener("change",() => {
   const file = imageUpload.files?.[0];
   if(!file) return;
 
@@ -919,22 +1021,24 @@ imageUpload.addEventListener("change", () => {
   const image = new Image();
 
   image.onload = () => {
-    const scale = Math.min(1, 1280 / image.width);
+    const scale = Math.min(1,1280/image.width);
 
-    canvas.width = Math.round(image.width * scale);
-    canvas.height = Math.round(image.height * scale);
+    canvas.width = Math.round(image.width*scale);
+    canvas.height = Math.round(image.height*scale);
 
     canvas.getContext("2d").drawImage(
-      image, 0, 0, canvas.width, canvas.height
+      image,0,0,canvas.width,canvas.height
     );
 
     canvas.style.display = "block";
     camera.style.display = "none";
+
     result.style.display = "none";
     saveAnalysis.hidden = true;
     lastAnalysis = "";
 
-    status.textContent = "تم اختيار الصورة. جاهزة للتحليل.";
+    status.textContent =
+      "تم اختيار الصورة. جاهزة للتحليل.";
 
     URL.revokeObjectURL(imageURL);
     imageUpload.value = "";
@@ -948,6 +1052,8 @@ imageUpload.addEventListener("change", () => {
 
   image.src = imageURL;
 });
+
+/* إيقاف الكاميرا */
 stop.addEventListener("click",() => {
   stopCamera();
   status.textContent = "الكاميرا متوقفة.";
