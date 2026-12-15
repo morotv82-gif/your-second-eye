@@ -654,6 +654,23 @@ footer{
   <p id="status" role="status" aria-live="polite">
   جاهز لتشغيل الكاميرا.
   </p>
+    <div class="analysis-input">
+    <label for="question">شنو تريد تعرف عن الصورة؟</label>
+    <textarea
+      id="question"
+      placeholder="اكتب سؤالك هنا... (مثلاً: شنو هذا الجهاز؟)"
+    ></textarea>
+  </div>
+
+  <button id="analyze" class="primary-btn">
+    🔍 حلّل الصورة
+  </button>
+
+  <div id="result" role="region" aria-live="polite"></div>
+
+  <button id="save-analysis" class="secondary-btn" hidden>
+    💾 حفظ التحليل بالذاكرة
+  </button>
 </section>
 
 <!-- الذاكرة -->
