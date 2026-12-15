@@ -517,72 +517,24 @@ footer{
   padding:25px 0 5px;
 }
 
-/* مقارنة الصور */
+/* مقارنة الصور والأجهزة */
 .comparison-panel{margin-top:22px}
-.comparison-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-}
-.comparison-slot{
-  min-width:0;
-  padding:10px;
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:#0c1425;
-}
-.comparison-slot-title{
-  display:block;
-  color:#dce5f8;
-  font-size:12px;
-  font-weight:700;
-  margin:0 0 8px;
-}
-.comparison-pick{
-  display:grid;
-  place-items:center;
-  min-height:115px;
-  aspect-ratio:4/3;
-  overflow:hidden;
-  border:1px dashed #52658a;
-  border-radius:11px;
-  background:#111d32;
-  color:var(--muted);
-  cursor:pointer;
-  text-align:center;
-  font-size:11px;
-  line-height:1.7;
-}
-.comparison-pick img{
-  display:block;
-  width:100%;
-  height:100%;
-  max-height:220px;
-  object-fit:contain;
-  margin:0;
-  border-radius:9px;
-  background:#050811;
-}
+.comparison-mode{margin-top:16px;padding:14px;border:1px solid var(--border);border-radius:17px;background:#0d1729}
+.comparison-mode h4{margin:0 0 6px;font-size:15px}
+.comparison-mode>p{font-size:11px;line-height:1.8;color:var(--muted);margin:0 0 12px}
+.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.comparison-slot{min-width:0;padding:10px;border:1px solid var(--border);border-radius:14px;background:#0c1425}
+.comparison-slot-title{display:block;color:#dce5f8;font-size:12px;font-weight:700;margin:0 0 8px}
+.comparison-pick{display:grid;place-items:center;min-height:115px;aspect-ratio:4/3;overflow:hidden;border:1px dashed #52658a;border-radius:11px;background:#111d32;color:var(--muted);cursor:pointer;text-align:center;font-size:11px;line-height:1.7}
+.comparison-pick img{display:block;width:100%;height:100%;max-height:220px;object-fit:contain;margin:0;border-radius:9px;background:#050811}
 .comparison-pick img[hidden]{display:none}
 .comparison-file{display:none}
-.comparison-name{
-  display:block;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  color:var(--muted);
-  font-size:10px;
-  margin-top:7px;
-}
-.comparison-actions{
-  display:flex;
-  gap:8px;
-  margin-top:10px;
-}
+.comparison-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px;margin-top:7px}
+.comparison-actions{display:flex;gap:8px;margin-top:10px}
 .comparison-actions button{flex:1;margin-top:0;padding:10px 8px;font-size:11px}
-@media(max-width:360px){
-  .comparison-grid{grid-template-columns:1fr}
-}
+.comparison-device-name{margin-top:10px!important}
+.comparison-result{display:none;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;padding:13px;border:1px solid #3a4a68;border-radius:13px;background:#111c30;color:#e2e9f8;font-size:12px;line-height:2}
+@media(max-width:360px){.comparison-grid{grid-template-columns:1fr}}
 
 @media(min-width:560px){
   main{padding-top:25px}
@@ -800,10 +752,48 @@ footer{
   </button>
 
   <section class="panel comparison-panel" aria-labelledby="comparison-heading">
-    <h3 id="comparison-heading">🖼️ مقارنة صورتين</h3>
-    <p class="muted">اختار صورتين حتى تعرضهن جنباً إلى جنب وتلاحظ الاختلافات بصرياً. المقارنة تتم داخل جهازك ولا ترسل الصور للخادم.</p>
-    <div class="comparison-grid">
-      <div class="comparison-slot" data-comparison-side="first">
+    <h3 id="comparison-heading">⚖️ المقارنة الذكية</h3>
+    <p class="muted">اختار نوع المقارنة المناسب. الصورتان تُرسلان لخدمة التحليل حتى تقارن بينهما.</p>
+
+    <div class="comparison-mode" data-compare-mode="devices">
+      <h4>📱 مقارنة الموبايلات</h4>
+      <p>ارفع صورة لكل جهاز. راح يحاول التحليل تحديد الموديل ومقارنة نقاط القوة والضعف والتصميم والمواصفات المتاحة. تگدر تكتب أسماء الأجهزة إذا تعرفها.</p>
+      <div class="comparison-grid">
+        <div class="comparison-slot" data-compare-kind="devices" data-compare-side="first">
+        <span class="comparison-slot-title">الموبايل الأول</span>
+        <label class="comparison-pick">
+          <span class="comparison-placeholder">＋<br>اختيار الموبايل الأول</span>
+          <img alt="معاينة الموبايل الأول" hidden>
+          <input class="comparison-file" type="file" accept="image/*" aria-label="اختيار الموبايل الأول">
+        </label>
+        <span class="comparison-name">لم يتم اختيار صورة</span>
+      </div>
+        <div class="comparison-slot" data-compare-kind="devices" data-compare-side="second">
+        <span class="comparison-slot-title">الموبايل الثاني</span>
+        <label class="comparison-pick">
+          <span class="comparison-placeholder">＋<br>اختيار الموبايل الثاني</span>
+          <img alt="معاينة الموبايل الثاني" hidden>
+          <input class="comparison-file" type="file" accept="image/*" aria-label="اختيار الموبايل الثاني">
+        </label>
+        <span class="comparison-name">لم يتم اختيار صورة</span>
+      </div>
+      </div>
+      <input class="comparison-device-name" data-device-name="first" placeholder="اسم أو موديل الموبايل الأول (اختياري)" aria-label="اسم الموبايل الأول">
+      <input class="comparison-device-name" data-device-name="second" placeholder="اسم أو موديل الموبايل الثاني (اختياري)" aria-label="اسم الموبايل الثاني">
+      <div class="comparison-actions">
+        <button class="secondary-btn" data-compare-swap="devices" type="button">⇄ تبديل الجهازين</button>
+        <button class="secondary-btn" data-compare-clear="devices" type="button">مسح</button>
+      </div>
+      <button class="primary-btn" data-compare-run="devices" type="button">📊 قارن الموبايلين</button>
+      <p class="muted" data-compare-status="devices" role="status" aria-live="polite">اختار صورتين للموبايلين.</p>
+      <div class="comparison-result" data-compare-result="devices" role="region" aria-live="polite"></div>
+    </div>
+
+    <div class="comparison-mode" data-compare-mode="images">
+      <h4>🖼️ اكتشاف الاختلافات بين الصور</h4>
+      <p>ارفع صورتين عاديتين، وراح يوضحلك شنو الاختلافات بينهن بالتفصيل، مثل الأشياء المضافة أو المحذوفة أو التغييرات بالنصوص والمشهد.</p>
+      <div class="comparison-grid">
+        <div class="comparison-slot" data-compare-kind="images" data-compare-side="first">
         <span class="comparison-slot-title">الصورة الأولى</span>
         <label class="comparison-pick">
           <span class="comparison-placeholder">＋<br>اختيار الصورة الأولى</span>
@@ -812,7 +802,7 @@ footer{
         </label>
         <span class="comparison-name">لم يتم اختيار صورة</span>
       </div>
-      <div class="comparison-slot" data-comparison-side="second">
+        <div class="comparison-slot" data-compare-kind="images" data-compare-side="second">
         <span class="comparison-slot-title">الصورة الثانية</span>
         <label class="comparison-pick">
           <span class="comparison-placeholder">＋<br>اختيار الصورة الثانية</span>
@@ -821,12 +811,15 @@ footer{
         </label>
         <span class="comparison-name">لم يتم اختيار صورة</span>
       </div>
+      </div>
+      <div class="comparison-actions">
+        <button class="secondary-btn" data-compare-swap="images" type="button">⇄ تبديل الصورتين</button>
+        <button class="secondary-btn" data-compare-clear="images" type="button">مسح</button>
+      </div>
+      <button class="primary-btn" data-compare-run="images" type="button">🔍 اكتشف الاختلافات</button>
+      <p class="muted" data-compare-status="images" role="status" aria-live="polite">اختار صورتين حتى نحدد الاختلافات.</p>
+      <div class="comparison-result" data-compare-result="images" role="region" aria-live="polite"></div>
     </div>
-    <div class="comparison-actions">
-      <button id="swap-comparison" class="secondary-btn" type="button">⇄ تبديل الصورتين</button>
-      <button id="clear-comparison" class="secondary-btn" type="button">مسح المقارنة</button>
-    </div>
-    <p id="comparison-status" class="muted" role="status" aria-live="polite">اختار الصورتين لبدء المقارنة.</p>
   </section>
 </section>
 
@@ -1304,106 +1297,197 @@ imageUpload.addEventListener("change",() => {
   image.src = imageURL;
 });
 
-/* مقارنة صورتين محلياً */
-const comparisonUrls = {first:"",second:""};
-const comparisonSlots = {
-  first:document.querySelector('[data-comparison-side="first"]'),
-  second:document.querySelector('[data-comparison-side="second"]')
+/* المقارنة الذكية: صورتان تُدمجان محلياً في لوحة واحدة قبل إرسالها */
+const compareState = {
+  devices:{first:null,second:null},
+  images:{first:null,second:null}
 };
-const comparisonStatus = $("comparison-status");
 
-document.querySelectorAll(".comparison-file").forEach(input => {
-  input.addEventListener("change",() => {
-    const file = input.files?.[0];
+function renderCompareSlot(kind,side){
+  const slot=document.querySelector(`[data-compare-kind="${kind}"][data-compare-side="${side}"]`);
+  const item=compareState[kind][side];
+  const preview=slot.querySelector("img");
+  const placeholder=slot.querySelector(".comparison-placeholder");
+  const name=slot.querySelector(".comparison-name");
+  if(item){
+    preview.src=item.url;
+    preview.hidden=false;
+    placeholder.hidden=true;
+    name.textContent=item.file.name;
+  }else{
+    preview.removeAttribute("src");
+    preview.hidden=true;
+    placeholder.hidden=false;
+    name.textContent="لم يتم اختيار صورة";
+  }
+}
+
+document.querySelectorAll(".comparison-file").forEach(input=>{
+  input.addEventListener("change",()=>{
+    const file=input.files?.[0];
     if(!file) return;
-
-    const slot = input.closest(".comparison-slot");
-    const side = slot?.dataset.comparisonSide;
-    if(!side || !comparisonSlots[side]) return;
-
-    if(!file.type.startsWith("image/")) {
-      comparisonStatus.textContent = "الملف المختار مو صورة صالحة.";
-      input.value = "";
+    const slot=input.closest(".comparison-slot");
+    const kind=slot.dataset.compareKind;
+    const side=slot.dataset.compareSide;
+    const statusBox=document.querySelector(`[data-compare-status="${kind}"]`);
+    if(!file.type.startsWith("image/")){
+      statusBox.textContent="الملف المختار مو صورة صالحة.";
+      input.value="";
       return;
     }
-
-    if(comparisonUrls[side]) URL.revokeObjectURL(comparisonUrls[side]);
-
-    const imageUrl = URL.createObjectURL(file);
-    const preview = slot.querySelector("img");
-    const placeholder = slot.querySelector(".comparison-placeholder");
-    const name = slot.querySelector(".comparison-name");
-
-    preview.onload = () => {
-      preview.hidden = false;
-      placeholder.hidden = true;
-      name.textContent = file.name;
-      comparisonUrls[side] = imageUrl;
-      comparisonStatus.textContent =
-        comparisonUrls.first && comparisonUrls.second
-          ? "الصورتان جاهزتان للمقارنة جنباً إلى جنب."
-          : "تم اختيار صورة واحدة. اختار الصورة الثانية لإكمال المقارنة.";
-      input.value = "";
+    const url=URL.createObjectURL(file);
+    const testImage=new Image();
+    testImage.onload=()=>{
+      const previous=compareState[kind][side];
+      if(previous) URL.revokeObjectURL(previous.url);
+      compareState[kind][side]={file,url};
+      renderCompareSlot(kind,side);
+      statusBox.textContent=compareState[kind].first && compareState[kind].second
+        ? "الصورتان جاهزتان. اضغط زر المقارنة حتى يبدأ التحليل."
+        : "تم اختيار صورة واحدة؛ اختار الصورة الثانية.";
+      input.value="";
     };
-
-    preview.onerror = () => {
-      URL.revokeObjectURL(imageUrl);
-      preview.removeAttribute("src");
-      preview.hidden = true;
-      placeholder.hidden = false;
-      comparisonStatus.textContent = "تعذّر فتح الصورة المختارة.";
-      input.value = "";
+    testImage.onerror=()=>{
+      URL.revokeObjectURL(url);
+      statusBox.textContent="تعذّر فتح الصورة المختارة.";
+      input.value="";
     };
-
-    preview.src = imageUrl;
+    testImage.src=url;
   });
 });
 
-$("swap-comparison").addEventListener("click",() => {
-  const first = comparisonSlots.first;
-  const second = comparisonSlots.second;
-  const firstImage = first.querySelector("img");
-  const secondImage = second.querySelector("img");
-  const firstName = first.querySelector(".comparison-name");
-  const secondName = second.querySelector(".comparison-name");
-  const firstPlaceholder = first.querySelector(".comparison-placeholder");
-  const secondPlaceholder = second.querySelector(".comparison-placeholder");
-
-  [firstImage.src,secondImage.src] = [secondImage.src,firstImage.src];
-  [firstImage.hidden,secondImage.hidden] = [secondImage.hidden,firstImage.hidden];
-  [firstName.textContent,secondName.textContent] =
-    [secondName.textContent,firstName.textContent];
-  [firstPlaceholder.hidden,secondPlaceholder.hidden] =
-    [secondPlaceholder.hidden,firstPlaceholder.hidden];
-  [comparisonUrls.first,comparisonUrls.second] =
-    [comparisonUrls.second,comparisonUrls.first];
-
-  comparisonStatus.textContent =
-    comparisonUrls.first && comparisonUrls.second
-      ? "تم تبديل موضعي الصورتين."
-      : "تم تبديل المواضع.";
-});
-
-$("clear-comparison").addEventListener("click",() => {
-  Object.keys(comparisonSlots).forEach(side => {
-    if(comparisonUrls[side]) URL.revokeObjectURL(comparisonUrls[side]);
-    comparisonUrls[side] = "";
-
-    const slot = comparisonSlots[side];
-    const preview = slot.querySelector("img");
-    preview.removeAttribute("src");
-    preview.hidden = true;
-    slot.querySelector(".comparison-placeholder").hidden = false;
-    slot.querySelector(".comparison-name").textContent = "لم يتم اختيار صورة";
-    slot.querySelector(".comparison-file").value = "";
+function clearCompare(kind){
+  ["first","second"].forEach(side=>{
+    const item=compareState[kind][side];
+    if(item) URL.revokeObjectURL(item.url);
+    compareState[kind][side]=null;
+    renderCompareSlot(kind,side);
   });
+  if(kind==="devices"){
+    document.querySelectorAll("[data-device-name]").forEach(input=>input.value="");
+  }
+  document.querySelector(`[data-compare-result="${kind}"]`).style.display="none";
+  document.querySelector(`[data-compare-result="${kind}"]`).textContent="";
+  document.querySelector(`[data-compare-status="${kind}"]`).textContent="تم المسح. اختار صورتين جديدتين.";
+}
 
-  comparisonStatus.textContent = "تم مسح المقارنة. اختار صورتين جديدتين.";
+document.querySelectorAll("[data-compare-clear]").forEach(button=>{
+  button.addEventListener("click",()=>clearCompare(button.dataset.compareClear));
 });
 
-window.addEventListener("pagehide",() => {
-  Object.values(comparisonUrls).forEach(url => {
-    if(url) URL.revokeObjectURL(url);
+document.querySelectorAll("[data-compare-swap]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const kind=button.dataset.compareSwap;
+    [compareState[kind].first,compareState[kind].second]=[compareState[kind].second,compareState[kind].first];
+    if(kind==="devices"){
+      const first=document.querySelector('[data-device-name="first"]');
+      const second=document.querySelector('[data-device-name="second"]');
+      [first.value,second.value]=[second.value,first.value];
+    }
+    renderCompareSlot(kind,"first");
+    renderCompareSlot(kind,"second");
+    document.querySelector(`[data-compare-status="${kind}"]`).textContent="تم تبديل الصورتين.";
+  });
+});
+
+function loadCompareImage(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const image=new Image();
+    image.onload=()=>{URL.revokeObjectURL(url);resolve(image);};
+    image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("تعذّر قراءة إحدى الصورتين."));};
+    image.src=url;
+  });
+}
+
+async function makeComparisonImage(kind){
+  const [first,second]=await Promise.all([
+    loadCompareImage(compareState[kind].first.file),
+    loadCompareImage(compareState[kind].second.file)
+  ]);
+  const maxSide=1100;
+  const scaleA=Math.min(1,maxSide/Math.max(first.naturalWidth,first.naturalHeight));
+  const scaleB=Math.min(1,maxSide/Math.max(second.naturalWidth,second.naturalHeight));
+  const widthA=Math.max(1,Math.round(first.naturalWidth*scaleA));
+  const heightA=Math.max(1,Math.round(first.naturalHeight*scaleA));
+  const widthB=Math.max(1,Math.round(second.naturalWidth*scaleB));
+  const heightB=Math.max(1,Math.round(second.naturalHeight*scaleB));
+  const header=54,gap=24;
+  const output=document.createElement("canvas");
+  output.width=widthA+widthB+gap*3;
+  output.height=Math.max(heightA,heightB)+header+gap*2;
+  const ctx=output.getContext("2d");
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,output.width,output.height);
+  ctx.fillStyle="#17233a";
+  ctx.font="bold 30px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText("A",gap+widthA/2,40);
+  ctx.fillText("B",gap*2+widthA+widthB/2,40);
+  ctx.drawImage(first,gap,header,widthA,heightA);
+  ctx.drawImage(second,gap*2+widthA,header,widthB,heightB);
+  return output.toDataURL("image/jpeg",0.86).split(",")[1];
+}
+
+document.querySelectorAll("[data-compare-run]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+    const kind=button.dataset.compareRun;
+    const state=compareState[kind];
+    const statusBox=document.querySelector(`[data-compare-status="${kind}"]`);
+    const output=document.querySelector(`[data-compare-result="${kind}"]`);
+    if(!state.first || !state.second){
+      statusBox.textContent="لازم تختار الصورتين أولاً.";
+      return;
+    }
+    button.disabled=true;
+    output.style.display="none";
+    statusBox.textContent="جارٍ تجهيز الصورتين وإرسالهما للتحليل...";
+    try{
+      const imageBase64=await makeComparisonImage(kind);
+      let prompt;
+      if(kind==="devices"){
+        const nameA=document.querySelector('[data-device-name="first"]').value.trim();
+        const nameB=document.querySelector('[data-device-name="second"]').value.trim();
+        prompt=`هذه لوحة مقارنة تحتوي صورتين لجهازين: A هو الجهاز الأول وB هو الجهاز الثاني.
+أسماء الأجهزة التي أدخلها المستخدم إن وجدت: A: ${nameA||"غير محدد"}، B: ${nameB||"غير محدد"}.
+أجرِ مقارنة عملية ومنظمة بين الموبايلين:
+1) حاول تحديد الشركة والموديل من الصورة أو الاسم المدخل، ولا تجزم إذا لم تكن العلامات واضحة.
+2) اعرض نقاط القوة والضعف لكل جهاز.
+3) قارن التصميم والشاشة والكاميرات والمنافذ والمواد الظاهرة، واذكر المواصفات التقنية المعروفة فقط إذا أمكن تحديد الموديل بثقة.
+4) لا تستنتج أداء المعالج أو البطارية أو جودة الكاميرا من الشكل وحده. ميّز ما هو مؤكد عما يحتاج تحققاً من الموديل.
+5) اختم بجدول مقارنة وخلاصة: من الأنسب لكل نوع استخدام، وما المعلومات الناقصة للحكم النهائي.
+اكتب بالعربية الواضحة وبشكل مفصل ومفيد. لا تخترع مواصفات أو أسعاراً.`;
+      }else{
+        prompt=`هذه لوحة تحتوي صورتين للمشهد نفسه أو لمشهدين مختلفين: A هي الصورة الأولى وB هي الصورة الثانية.
+قارن الصورتين واكتشف الاختلافات الفعلية بينهما:
+1) اذكر العناصر الموجودة في A وغير الموجودة في B والعكس.
+2) وضّح التغييرات في الأشخاص والأشياء والألوان والمواقع والخلفية والنصوص والأرقام، بحسب ما يظهر.
+3) ميّز الاختلافات المؤكدة عن الأمور غير الواضحة، ولا تعتبر اختلاف زاوية التصوير أو الإضاءة تغييراً في الشيء نفسه دون دليل.
+4) إذا كانت الصورتان مختلفتين تماماً، وضّح أبرز أوجه الاختلاف العامة.
+نظّم النتائج بنقاط واضحة، واستخدم جدولاً عند وجود عدة اختلافات. أجب بالعربية ولا تخمّن تفاصيل غير ظاهرة.`;
+      }
+      const response=await fetch(API_URL,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({imageBase64,mimeType:"image/jpeg",prompt})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(data.details||data.error||"خطأ بالخادم: "+response.status);
+      if(typeof data.answer!=="string"||!data.answer.trim()) throw new Error("الخادم لم يرجع إجابة صالحة.");
+      output.textContent=data.answer;
+      output.style.display="block";
+      statusBox.textContent="اكتملت المقارنة بنجاح.";
+    }catch(error){
+      statusBox.textContent="تعذّرت المقارنة: "+error.message;
+    }finally{
+      button.disabled=false;
+    }
+  });
+});
+
+window.addEventListener("pagehide",()=>{
+  Object.values(compareState).forEach(group=>{
+    Object.values(group).forEach(item=>{if(item) URL.revokeObjectURL(item.url);});
   });
 });
 
