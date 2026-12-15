@@ -3,251 +3,670 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090d18">
+<meta name="theme-color" content="#0b1020">
 <title>Your Second Eye</title>
 
 <style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1020;
+  --surface:#121a2d;
+  --surface2:#18233a;
+  --surface3:#202e49;
+  --border:#293854;
+  --text:#f3f6ff;
+  --muted:#93a2c0;
+  --primary:#7188ff;
+  --primary2:#526de8;
+  --green:#42c99a;
+  --red:#e36e7d;
+  --gold:#e8b85c;
+  --radius:20px;
+}
 *{box-sizing:border-box}
-:root{color-scheme:dark}
 body{
- margin:0;min-height:100vh;background:#090d18;color:#f5f7ff;
- font-family:system-ui,sans-serif
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 50% -15%,#1b2b50 0,transparent 48%),
+    var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-main{max-width:540px;margin:auto;padding:16px 15px 110px}
-header{text-align:center;padding:15px 0 20px}
-.eye{font-size:44px}
-h1{font-size:26px;margin:5px}
-h2{font-size:21px}
-h3{font-size:16px}
-.subtitle,.muted{color:#9ba8c5;font-size:13px;line-height:1.8}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+main{
+  width:min(100%,620px);
+  margin:auto;
+  padding:18px 16px 110px;
+}
+.app-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 2px 22px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+.brand-mark{
+  width:45px;height:45px;
+  display:grid;place-items:center;
+  border-radius:15px;
+  background:linear-gradient(145deg,#788cff,#405bd2);
+  font-size:23px;
+  box-shadow:0 8px 24px #526de833;
+}
+.brand h1{font-size:17px;margin:0}
+.brand p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.header-indicator{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 12px #42c99a77;
+}
 .app-view[hidden]{display:none!important}
-.panel,.hero{
- background:#131b2d;border:1px solid #293650;
- border-radius:18px;padding:16px;margin:13px 0
+.page-heading{margin:5px 0 20px}
+.page-heading h2{font-size:23px;margin:0 0 6px}
+.page-heading p{font-size:13px;color:var(--muted);margin:0;line-height:1.8}
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding:23px 20px;
+  border:1px solid #3b4d78;
+  border-radius:24px;
+  background:linear-gradient(135deg,#263c70,#192846 65%,#152039);
+  margin-bottom:22px;
 }
-.hero{background:linear-gradient(145deg,#1c2c50,#131b2d)}
-button{
- width:100%;border:0;border-radius:12px;padding:12px;
- margin-top:9px;background:#667cff;color:white;
- font-size:14px;font-weight:bold;cursor:pointer
+.hero:after{
+  content:"";
+  position:absolute;
+  width:170px;height:170px;
+  border-radius:50%;
+  background:#8195ff12;
+  left:-55px;top:-70px;
 }
-button:disabled{opacity:.5}
-button.secondary{background:#26334c}
-button.danger{background:#8d3545}
-input,textarea,select{
- width:100%;padding:12px;margin-top:9px;
- border:1px solid #35435e;border-radius:11px;
- background:#090d18;color:white;font:14px system-ui
+.hero-kicker{font-size:12px;color:#c0ccff}
+.hero h2{font-size:24px;margin:9px 0}
+.hero p{font-size:13px;line-height:1.9;color:#c1cce5;margin:0;max-width:390px}
+.hero-icon{
+  position:absolute;
+  left:20px;bottom:15px;
+  font-size:47px;opacity:.22;
 }
-textarea{min-height:90px;resize:vertical}
-video,canvas{
- display:none;width:100%;margin-top:10px;
- border-radius:13px;background:#050811
+.section-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:22px 2px 12px;
 }
-#status{font-size:13px;color:#aab7d3;line-height:1.8}
-#result{
- display:none;margin-top:12px;padding:13px;
- border-radius:12px;background:#090d18;
- line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere
+.section-heading h3{font-size:15px;margin:0}
+.section-heading small{font-size:11px;color:var(--muted)}
+.panel{
+  background:linear-gradient(145deg,#151f34,#111a2c);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:17px;
+  margin:13px 0;
 }
-.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel h3{font-size:15px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:12px;line-height:1.8}
+.home-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
 .home-card{
- text-align:right;background:#131b2d;
- border:1px solid #293650;padding:14px;min-height:115px
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:right;
+  min-height:137px;
+  padding:16px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:linear-gradient(145deg,#18243b,#121b2d);
+  color:var(--text);
+  transition:.2s;
 }
-.home-card .ico{font-size:24px}
-.home-card strong,.home-card small{display:block}
-.home-card small{color:#9ba8c5;font-weight:normal;line-height:1.7}
+.home-card:active{transform:scale(.98)}
+.home-card .ico{
+  width:39px;height:39px;
+  display:grid;place-items:center;
+  border-radius:13px;
+  background:#7188ff20;
+  font-size:21px;
+  margin-bottom:13px;
+}
+.home-card strong{font-size:14px}
+.home-card small{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+  margin-top:5px;
+}
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.stat-card{
+  padding:14px;
+  border:1px solid var(--border);
+  background:#131e32;
+  border-radius:16px;
+}
+.stat-card span{display:block;color:var(--muted);font-size:11px}
+.stat-card strong{display:block;font-size:22px;margin-top:5px}
+.primary-btn,.secondary-btn,.danger-btn{
+  border:0;
+  border-radius:13px;
+  padding:13px 15px;
+  width:100%;
+  font-weight:700;
+  font-size:13px;
+  margin-top:10px;
+  transition:.2s;
+}
+.primary-btn{background:linear-gradient(135deg,var(--primary),var(--primary2));color:white}
+.secondary-btn{background:var(--surface3);color:#e4eaff;border:1px solid #354767}
+.danger-btn{background:#713442;color:#ffe1e5;border:1px solid #8e4353}
+.primary-btn:active,.secondary-btn:active,.danger-btn:active{transform:scale(.985)}
+input,textarea,select{
+  width:100%;
+  border:1px solid #34435f;
+  border-radius:13px;
+  padding:13px 14px;
+  background:#0c1425;
+  color:var(--text);
+  outline:none;
+  font-size:13px;
+  margin-top:9px;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px #7188ff18;
+}
+textarea{min-height:120px;resize:vertical;line-height:1.8}
+label{display:block;font-size:12px;color:var(--muted);margin-top:12px}
+video,canvas{
+  display:none;
+  width:100%;
+  border-radius:16px;
+  margin-top:12px;
+  background:#050811;
+}
+#status{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+  margin:12px 0 0;
+}
+#result{
+  display:none;
+  margin-top:13px;
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:#0c1425;
+  font-size:13px;
+  line-height:2;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.memory-toolbar{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-bottom:16px;
+}
+.search-wrap{position:relative}
+.search-wrap input{margin:0;padding-right:42px}
+.search-symbol{
+  position:absolute;
+  right:15px;top:50%;
+  transform:translateY(-50%);
+  color:var(--muted);
+  font-size:16px;
+  pointer-events:none;
+}
+.filter-row{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.filter-row select{margin:0;flex:1}
+.memory-add-trigger{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:1px dashed #7188ff88;
+  border-radius:15px;
+  padding:13px;
+  background:#7188ff12;
+  color:#cbd4ff;
+  font-weight:700;
+  font-size:13px;
+  width:100%;
+  margin:0 0 19px;
+}
+.memory-list-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:0 2px 10px;
+}
+.memory-list-heading strong{font-size:14px}
+.memory-list-heading span{font-size:11px;color:var(--muted)}
 .memory-item{
- background:#090d18;border:1px solid #293650;
- border-radius:12px;padding:12px;margin-top:12px
+  background:linear-gradient(145deg,#172238,#111a2b);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:14px;
+  margin:10px 0;
 }
-.memory-title{font-weight:bold}
-.memory-meta,.memory-date{
- display:block;color:#8290ae;font-size:11px;margin-top:6px
+.memory-card-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
 }
-.memory-summary{font-size:13px;line-height:1.8;margin-top:7px}
+.memory-title{
+  font-size:14px;
+  font-weight:750;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+.memory-category{
+  flex-shrink:0;
+  padding:5px 9px;
+  border-radius:20px;
+  color:#bdcaff;
+  background:#7188ff1c;
+  font-size:10px;
+}
+.memory-summary{
+  color:#b4c0d8;
+  font-size:12px;
+  line-height:1.9;
+  margin-top:9px;
+  overflow-wrap:anywhere;
+}
 .memory-details{
- display:none;white-space:pre-wrap;overflow-wrap:anywhere;
- line-height:1.8;font-size:13px;margin-top:10px;
- padding-top:10px;border-top:1px solid #293650
+  display:none;
+  color:#d5ddef;
+  font-size:12px;
+  line-height:2;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  border-top:1px solid var(--border);
+  padding-top:11px;
+  margin-top:11px;
 }
-.memory-item button{font-size:12px;padding:9px}
-.memory-pin{background:#35415e}
-.memory-pin.pinned{background:#a87924}
+.memory-card-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid #29385499;
+}
+.memory-date{font-size:10px;color:#71819f}
+.memory-actions{display:flex;align-items:center;gap:6px}
+.icon-action{
+  display:grid;
+  place-items:center;
+  width:30px;height:30px;
+  padding:0;
+  margin:0;
+  border-radius:9px;
+  border:1px solid #34435f;
+  background:#202d45;
+  color:#c8d3eb;
+  font-size:13px;
+  line-height:1;
+}
+.icon-action.pin.pinned{color:var(--gold);background:#8b69251c;border-color:#8b692566}
+.icon-action.delete{color:#ef9aa5;background:#71344230;border-color:#8e435355}
+.details-toggle{
+  width:auto;
+  border:0;
+  padding:5px 0;
+  margin:8px 0 0;
+  background:transparent;
+  color:#9eafff;
+  font-size:11px;
+  font-weight:700;
+}
 .memory-edit-form{
- margin-top:12px;padding:12px;border:1px solid #35435e;
- border-radius:12px
-}
-.memory-edit-form label{
- display:block;color:#9ba8c5;font-size:12px;margin-top:9px
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px;
+  margin-top:12px;
+  background:#0d1628;
 }
 .memory-edit-actions{display:flex;gap:8px}
 .memory-edit-actions button{flex:1}
-#memory-count{font-size:12px;color:#9ba8c5;margin-top:12px}
-#memory-empty{text-align:center;color:#8290ae;padding:18px}
+#memory-count,#settings-memory-count{font-size:11px;color:var(--muted)}
+.empty-state{
+  text-align:center;
+  padding:35px 15px;
+  color:var(--muted);
+  border:1px dashed #34435f;
+  border-radius:17px;
+  background:#121c2e88;
+}
+.empty-state .empty-icon{font-size:30px;margin-bottom:8px}
+.empty-state strong{display:block;color:#dce5f8;font-size:13px}
+.empty-state p{font-size:11px;line-height:1.8}
+.modal-backdrop{
+  display:none;
+  position:fixed;
+  z-index:30;
+  inset:0;
+  background:#050914c9;
+  backdrop-filter:blur(7px);
+  padding:18px;
+  align-items:center;
+  justify-content:center;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:min(100%,500px);
+  max-height:88vh;
+  overflow:auto;
+  background:#151f33;
+  border:1px solid #3a4a68;
+  border-radius:22px;
+  padding:19px;
+  box-shadow:0 25px 80px #0008;
+}
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.modal-head h3{margin:0;font-size:17px}
+.modal-close{
+  width:31px;height:31px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:#202d45;color:white;
+}
+.settings-item{
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:#141f33;
+  margin:11px 0;
+}
+.settings-item h3{font-size:14px;margin:0 0 7px}
+.settings-item p{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
 .app-nav{
- position:fixed;z-index:10;bottom:0;left:0;right:0;
- display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
- padding:9px 9px calc(9px + env(safe-area-inset-bottom));
- background:#101829;border-top:1px solid #293650
+  position:fixed;
+  z-index:20;
+  bottom:0;left:0;right:0;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:5px;
+  padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  background:#10192bed;
+  border-top:1px solid #2b3a55;
+  backdrop-filter:blur(18px);
 }
 .app-nav button{
- margin:0;padding:8px 2px;background:transparent;
- color:#9ba8c5;font-size:11px
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:#8797b5;
+  font-size:10px;
+  padding:7px 2px;
+  margin:0;
 }
-.app-nav button.active{background:#26385f;color:white}
-.app-nav span{display:block;font-size:19px;margin-bottom:3px}
-footer{text-align:center;color:#66738e;font-size:11px;margin:25px}
+.app-nav button span{font-size:18px}
+.app-nav button.active{
+  background:#7188ff20;
+  color:#cbd4ff;
+}
+footer{
+  text-align:center;
+  color:#667692;
+  font-size:10px;
+  padding:25px 0 5px;
+}
+@media(min-width:560px){
+  main{padding-top:25px}
+  .memory-toolbar{flex-direction:row;align-items:center}
+  .search-wrap{flex:1}
+  .filter-row{width:190px}
+}
 </style>
 </head>
 
 <body>
 <main>
 
-<header>
-<div class="eye">👁️</div>
-<h1>Your Second Eye</h1>
-<p class="subtitle">شوف أكثر، افهم بعمق، وتذكّر المهم.</p>
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark">👁</div>
+    <div>
+      <h1>Your Second Eye</h1>
+      <p>عينك الثانية</p>
+    </div>
+  </div>
+  <span class="header-indicator" title="التطبيق جاهز"></span>
 </header>
 
 <!-- الرئيسية -->
 <section id="view-home" class="app-view">
-<div class="hero">
-<div style="font-size:27px">مرحباً بيك 👋</div>
-<h2>عينك الثانية جاهزة</h2>
-<p class="subtitle">حلّل الصور واحفظ المعلومات المهمة حتى ترجع إلها بأي وقت.</p>
-</div>
+  <div class="hero">
+    <div class="hero-kicker">مساحتك الذكية</div>
+    <h2>شوف أكثر. افهم أعمق.</h2>
+    <p>حلّل الصور، احتفظ بالمعلومات المهمة، وارجع لذكرياتك وقت ما تحتاجها.</p>
+    <div class="hero-icon">✦</div>
+  </div>
 
-<h3>اختصارات سريعة</h3>
-<div class="home-grid">
-<button class="home-card" data-go="analysis">
-<span class="ico">📷</span>
-<strong>تحليل صورة</strong>
-<small>التقط صورة واسأل عنها.</small>
-</button>
+  <div class="section-heading">
+    <h3>لوحة التحكم</h3>
+    <small>اختصاراتك السريعة</small>
+  </div>
 
-<button class="home-card" data-go="memory">
-<span class="ico">🧠</span>
-<strong>الذاكرة</strong>
-<small>اعرض ذكرياتك وابحث وعدّل.</small>
-</button>
+  <div class="home-grid">
+    <button class="home-card" data-go="analysis">
+      <span class="ico">📷</span>
+      <strong>تحليل صورة</strong>
+      <small>التقط صورة واسأل عنها.</small>
+    </button>
+    <button class="home-card" data-go="memory">
+      <span class="ico">🧠</span>
+      <strong>مكتبة الذاكرة</strong>
+      <small>اعرض ذكرياتك وابحث بينها.</small>
+    </button>
+    <button class="home-card" data-go="settings">
+      <span class="ico">🔐</span>
+      <strong>النسخ الاحتياطي</strong>
+      <small>صدّر ذكرياتك أو استرجعها.</small>
+    </button>
+    <button class="home-card" data-go="settings">
+      <span class="ico">⚙️</span>
+      <strong>الإعدادات</strong>
+      <small>إدارة بيانات التطبيق.</small>
+    </button>
+  </div>
 
-<button class="home-card" data-go="settings">
-<span class="ico">🔐</span>
-<strong>النسخ الاحتياطي</strong>
-<small>صدّر ذكرياتك أو استرجعها.</small>
-</button>
+  <div class="section-heading">
+    <h3>ملخص الذاكرة</h3>
+    <small>يتحدث تلقائياً</small>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span>إجمالي الذكريات</span>
+      <strong id="home-memory-count">0</strong>
+    </div>
+    <div class="stat-card">
+      <span>الذكريات المثبتة</span>
+      <strong id="home-pinned-count">0</strong>
+    </div>
+  </div>
 
-<button class="home-card" data-go="settings">
-<span class="ico">⚙️</span>
-<strong>إدارة البيانات</strong>
-<small>إدارة ذكرياتك المحفوظة.</small>
-</button>
-</div>
-
-<div class="panel">
-<h3>خصوصيتك أولاً</h3>
-<p class="subtitle">الذكريات تنحفظ محلياً على جهازك. احتفظ بنسخة احتياطية بشكل دوري.</p>
-</div>
+  <div class="panel">
+    <h3>🔒 خصوصيتك أولاً</h3>
+    <p class="muted">ذكرياتك محفوظة محلياً على جهازك داخل المتصفح. احتفظ بنسخة احتياطية بشكل دوري حتى لا تفقدها عند تغيير الجهاز أو بيانات المتصفح.</p>
+  </div>
 </section>
 
 <!-- التحليل -->
 <section id="view-analysis" class="app-view" hidden>
-<h2>📷 التحليل</h2>
-<p class="subtitle">التقط صورة واكتب سؤالك حتى تحصل على تحليل.</p>
+  <div class="page-heading">
+    <h2>تحليل الصور 📷</h2>
+    <p>التقط صورة، اكتب سؤالك، واحصل على تحليل منظم.</p>
+  </div>
 
-<div class="panel">
-<h3>الكاميرا</h3>
-<video id="camera" autoplay playsinline muted></video>
-<canvas id="snapshot"></canvas>
-<button id="start">تشغيل الكاميرا</button>
-<button id="capture" class="secondary" hidden>التقاط صورة</button>
-<button id="stop" class="secondary" hidden>إيقاف الكاميرا</button>
-</div>
+  <div class="panel">
+    <h3>مصدر الصورة</h3>
+    <video id="camera" autoplay playsinline muted></video>
+    <canvas id="snapshot"></canvas>
+    <button id="start" class="primary-btn">تشغيل الكاميرا</button>
+    <button id="capture" class="secondary-btn" hidden>التقاط صورة</button>
+    <button id="stop" class="secondary-btn" hidden>إيقاف الكاميرا</button>
+  </div>
 
-<div class="panel">
-<h3>التحليل العميق 🧠</h3>
-<input id="question" placeholder="اسأل عن أي شيء ظاهر بالصورة...">
-<button id="analyze">حلّل الصورة</button>
-<p id="status">جاهز. التقط صورة حتى نبدأ.</p>
-<div id="result"></div>
-<button id="save-analysis" class="secondary" hidden>حفظ نتيجة التحليل بالذاكرة</button>
-</div>
+  <div class="panel">
+    <h3>ماذا تريد أن تعرف؟</h3>
+    <p class="muted">اكتب سؤالك عن الشيء الظاهر في الصورة. إذا تركت الحقل فارغاً، سيقدّم التطبيق وصفاً عاماً للصورة.</p>
+    <input id="question" placeholder="اكتب سؤالك هنا...">
+    <button id="analyze" class="primary-btn">بدء التحليل</button>
+    <p id="status">جاهز. التقط صورة حتى نبدأ.</p>
+    <div id="result"></div>
+    <button id="save-analysis" class="secondary-btn" hidden>حفظ نتيجة التحليل بالذاكرة</button>
+  </div>
 </section>
 
 <!-- الذاكرة -->
 <section id="view-memory" class="app-view" hidden>
-<h2>🧠 الذاكرة</h2>
-<p class="subtitle">ذكرياتك وملاحظاتك بمكان واحد.</p>
+  <div class="page-heading">
+    <h2>مكتبة الذاكرة 🧠</h2>
+    <p>كل معلوماتك وملاحظاتك محفوظة ومرتبة بمكان واحد.</p>
+  </div>
 
-<div class="panel">
-<h3>إضافة ملاحظة</h3>
-<input id="memory-title" placeholder="عنوان مختصر للذكرى...">
+  <div class="memory-toolbar">
+    <div class="search-wrap">
+      <span class="search-symbol">⌕</span>
+      <input id="memory-search" type="search" placeholder="ابحث في ذكرياتك..." aria-label="البحث في الذكريات">
+    </div>
+    <div class="filter-row">
+      <select id="memory-filter" aria-label="تصفية الذكريات">
+        <option value="الكل">كل التصنيفات</option>
+        <option>معلومة</option>
+        <option>تفضيل</option>
+        <option>جهاز</option>
+        <option>مشروع</option>
+        <option>مؤقت</option>
+        <option>ملاحظة</option>
+      </select>
+    </div>
+  </div>
 
-<select id="memory-category">
-<option>معلومة</option>
-<option>تفضيل</option>
-<option>جهاز</option>
-<option>مشروع</option>
-<option>مؤقت</option>
-<option>ملاحظة</option>
-</select>
+  <button id="open-add-memory" class="memory-add-trigger">
+    <span>＋</span>
+    <span>إضافة ذكرى جديدة</span>
+  </button>
 
-<textarea id="memory-note" placeholder="اكتب المعلومة التي تريد الاحتفاظ بها..."></textarea>
-<button id="save-note">حفظ الملاحظة</button>
+  <div class="memory-list-heading">
+    <strong>ذكرياتك</strong>
+    <span id="memory-count">0 ذكرى</span>
+  </div>
 
-<div id="memory-count">عدد الذكريات: 0</div>
-<input id="memory-search" type="search" placeholder="🔎 ابحث في ذكرياتك...">
-
-<select id="memory-filter">
-<option value="الكل">جميع التصنيفات</option>
-<option>معلومة</option>
-<option>تفضيل</option>
-<option>جهاز</option>
-<option>مشروع</option>
-<option>مؤقت</option>
-<option>ملاحظة</option>
-</select>
-
-<div id="memory-list"></div>
-</div>
+  <div id="memory-list"></div>
 </section>
 
 <!-- الإعدادات -->
 <section id="view-settings" class="app-view" hidden>
-<h2>⚙️ الإعدادات</h2>
-<p class="subtitle">النسخ الاحتياطي وإدارة البيانات.</p>
+  <div class="page-heading">
+    <h2>الإعدادات ⚙️</h2>
+    <p>النسخ الاحتياطي وإدارة بياناتك.</p>
+  </div>
 
-<div class="panel">
-<h3>النسخ الاحتياطي والاستعادة 🔐</h3>
-<button id="export-memory" class="secondary">📥 تصدير جميع الذكريات</button>
-<button id="import-memory" class="secondary">📤 استيراد الذكريات</button>
-<input id="memory-file" type="file" accept=".json,application/json" hidden>
-<p class="subtitle">الاستيراد يدمج الذكريات الجديدة مع الحالية ولا يحذف ذكرياتك الموجودة.</p>
-</div>
+  <div class="settings-item">
+    <h3>📥 تصدير نسخة احتياطية</h3>
+    <p>احفظ نسخة من جميع ذكرياتك في ملف JSON يمكنك الاحتفاظ به أو نقله لجهاز آخر.</p>
+    <button id="export-memory" class="secondary-btn">تصدير جميع الذكريات</button>
+  </div>
 
-<div class="panel">
-<h3>إدارة البيانات</h3>
-<p id="settings-memory-count" class="subtitle">عدد الذكريات المحفوظة: 0</p>
-<button id="clear-memory" class="danger">مسح جميع الذكريات</button>
-</div>
+  <div class="settings-item">
+    <h3>📤 استعادة نسخة احتياطية</h3>
+    <p>استيراد ملف سابق ودمج ذكرياته مع الذكريات الحالية دون حذف الموجود.</p>
+    <button id="import-memory" class="secondary-btn">اختيار ملف للاستعادة</button>
+    <input id="memory-file" type="file" accept=".json,application/json" hidden>
+  </div>
 
-<div class="panel">
-<h3>حول التطبيق</h3>
-<p class="subtitle">Your Second Eye · الذكريات محفوظة محلياً بهذا المتصفح على جهازك.</p>
-</div>
+  <div class="settings-item">
+    <h3>📊 معلومات التخزين</h3>
+    <p id="settings-memory-count">عدد الذكريات المحفوظة: 0</p>
+  </div>
+
+  <div class="settings-item">
+    <h3>⚠️ إدارة البيانات</h3>
+    <p>هذا الإجراء يحذف كل الذكريات المحفوظة محلياً. لا تستخدمه إلا إذا كنت متأكداً ولديك نسخة احتياطية.</p>
+    <button id="clear-memory" class="danger-btn">مسح جميع الذكريات</button>
+  </div>
+
+  <div class="settings-item">
+    <h3>حول التطبيق</h3>
+    <p>Your Second Eye · عينك الثانية<br>تطبيق لتحليل الصور وتنظيم المعلومات والذكريات.</p>
+  </div>
 </section>
 
 <footer>Your Second Eye · عينك الثانية</footer>
 </main>
 
-<!-- التنقل -->
+<!-- نافذة إضافة ذكرى -->
+<div id="add-memory-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="add-modal-title">إضافة ذكرى جديدة</h3>
+      <button id="close-add-memory" class="modal-close" aria-label="إغلاق">✕</button>
+    </div>
+    <p class="muted">اكتب عنواناً واضحاً وتفاصيل الذكرى حتى يسهل العثور عليها لاحقاً.</p>
+
+    <label for="memory-title">عنوان الذكرى</label>
+    <input id="memory-title" placeholder="مثلاً: معلومة مهمة عن...">
+
+    <label for="memory-category">التصنيف</label>
+    <select id="memory-category">
+      <option>معلومة</option>
+      <option>تفضيل</option>
+      <option>جهاز</option>
+      <option>مشروع</option>
+      <option>مؤقت</option>
+      <option>ملاحظة</option>
+    </select>
+
+    <label for="memory-note">التفاصيل</label>
+    <textarea id="memory-note" placeholder="اكتب المعلومة التي تريد الاحتفاظ بها..."></textarea>
+
+    <button id="save-note" class="primary-btn">حفظ الذكرى</button>
+    <button id="cancel-add-memory" class="secondary-btn">إلغاء</button>
+  </div>
+</div>
+
+<!-- التنقل السفلي -->
 <nav class="app-nav">
-<button data-view="home" class="active"><span>⌂</span>الرئيسية</button>
-<button data-view="analysis"><span>📷</span>التحليل</button>
-<button data-view="memory"><span>🧠</span>الذاكرة</button>
-<button data-view="settings"><span>⚙️</span>الإعدادات</button>
+  <button data-view="home" class="active"><span>⌂</span>الرئيسية</button>
+  <button data-view="analysis"><span>◉</span>التحليل</button>
+  <button data-view="memory"><span>▤</span>الذاكرة</button>
+  <button data-view="settings"><span>⚙</span>الإعدادات</button>
 </nav>
 
 <script>
@@ -255,9 +674,8 @@ footer{text-align:center;color:#66738e;font-size:11px;margin:25px}
 
 (() => {
 
+/* إعدادات الاتصال والتخزين - أبقِ القيم كما هي */
 const API_URL = "https://round-rice-57b4.alkazale1833.workers.dev";
-
-/* لا تغيّر هذا المفتاح أبداً حتى تبقى ذكرياتك القديمة */
 const MEMORY_KEY = "your_second_eye_memories_v1";
 
 const $ = id => document.getElementById(id);
@@ -280,648 +698,693 @@ const memoryTitle = $("memory-title");
 const memoryNote = $("memory-note");
 const memoryCategory = $("memory-category");
 const memoryList = $("memory-list");
-const memoryCount = $("memory-count");
 const memorySearch = $("memory-search");
 const memoryFilter = $("memory-filter");
 
-/* التنقل */
+const addModal = $("add-memory-modal");
+
+/* التنقل بين الواجهات */
 function showView(name) {
- const allowed = ["home","analysis","memory","settings"].includes(name)
-  ? name : "home";
+  const allowed = ["home","analysis","memory","settings"].includes(name)
+    ? name : "home";
 
- document.querySelectorAll(".app-view").forEach(view => {
-  view.hidden = view.id !== "view-" + allowed;
- });
+  document.querySelectorAll(".app-view").forEach(view => {
+    view.hidden = view.id !== "view-" + allowed;
+  });
 
- document.querySelectorAll(".app-nav [data-view]").forEach(button => {
-  button.classList.toggle("active",button.dataset.view === allowed);
- });
+  document.querySelectorAll(".app-nav [data-view]").forEach(button => {
+    button.classList.toggle("active",button.dataset.view === allowed);
+  });
 
- if(allowed === "memory" || allowed === "settings") renderMemories();
+  if(allowed === "memory" || allowed === "settings" || allowed === "home") {
+    renderMemories();
+  }
 
- window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 document.querySelectorAll(".app-nav [data-view]").forEach(button => {
- button.addEventListener("click",() => showView(button.dataset.view));
+  button.addEventListener("click",() => showView(button.dataset.view));
 });
 
 document.querySelectorAll("[data-go]").forEach(button => {
- button.addEventListener("click",() => showView(button.dataset.go));
+  button.addEventListener("click",() => showView(button.dataset.go));
+});
+
+/* نافذة إضافة الذكرى */
+function openAddModal() {
+  addModal.classList.add("open");
+  setTimeout(() => memoryTitle.focus(),100);
+}
+
+function closeAddModal() {
+  addModal.classList.remove("open");
+}
+
+$("open-add-memory").addEventListener("click",openAddModal);
+$("close-add-memory").addEventListener("click",closeAddModal);
+$("cancel-add-memory").addEventListener("click",closeAddModal);
+
+addModal.addEventListener("click",event => {
+  if(event.target === addModal) closeAddModal();
+});
+
+document.addEventListener("keydown",event => {
+  if(event.key === "Escape") closeAddModal();
 });
 
 /* الكاميرا */
 function stopCamera() {
- if(stream) stream.getTracks().forEach(track => track.stop());
+  if(stream) stream.getTracks().forEach(track => track.stop());
 
- stream = null;
- camera.srcObject = null;
- camera.style.display = "none";
+  stream = null;
+  camera.srcObject = null;
+  camera.style.display = "none";
 
- start.hidden = false;
- capture.hidden = true;
- stop.hidden = true;
+  start.hidden = false;
+  capture.hidden = true;
+  stop.hidden = true;
 }
 
 start.addEventListener("click",async() => {
+  if(!navigator.mediaDevices?.getUserMedia) {
+    status.textContent = "المتصفح لا يدعم الكاميرا أو الموقع غير مفتوح عبر HTTPS.";
+    return;
+  }
 
- if(!navigator.mediaDevices?.getUserMedia) {
-  status.textContent = "المتصفح لا يدعم الكاميرا أو الموقع غير مفتوح عبر HTTPS.";
-  return;
- }
+  start.disabled = true;try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"environment"}},
+      audio:false
+    });
 
- start.disabled = true;
+    camera.srcObject = stream;
+    await camera.play();
 
- try {
-  stream = await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:{ideal:"environment"}},
-   audio:false
-  });
+    camera.style.display = "block";
+    canvas.style.display = "none";
 
-  camera.srcObject = stream;
-  await camera.play();
+    start.hidden = true;
+    capture.hidden = false;
+    stop.hidden = false;
 
-  camera.style.display = "block";
-  canvas.style.display = "none";
+    status.textContent = "الكاميرا تعمل.";
 
-  start.hidden = true;
-  capture.hidden = false;
-  stop.hidden = false;
-
-  status.textContent = "الكاميرا تعمل.";
-
- } catch(error) {
-  status.textContent = "تعذّر تشغيل الكاميرا: " + error.message;
- } finally {
-  start.disabled = false;
- }
+  } catch(error) {
+    status.textContent = "تعذّر تشغيل الكاميرا: " + error.message;
+  } finally {
+    start.disabled = false;
+  }
 });
 
 /* التقاط الصورة */
 capture.addEventListener("click",() => {
+  if(!camera.videoWidth) {
+    status.textContent = "انتظر حتى تشتغل الكاميرا.";
+    return;
+  }
 
- if(!camera.videoWidth) {
-  status.textContent = "انتظر حتى تشتغل الكاميرا.";
-  return;
- }
+  const scale = Math.min(1,1280/camera.videoWidth);
 
- const scale = Math.min(1,1280/camera.videoWidth);
+  canvas.width = Math.round(camera.videoWidth*scale);
+  canvas.height = Math.round(camera.videoHeight*scale);
 
- canvas.width = Math.round(camera.videoWidth*scale);
- canvas.height = Math.round(camera.videoHeight*scale);
+  canvas.getContext("2d").drawImage(
+    camera,0,0,canvas.width,canvas.height
+  );
 
- canvas.getContext("2d").drawImage(
-  camera,0,0,canvas.width,canvas.height
- );
+  canvas.style.display = "block";
+  result.style.display = "none";
+  saveAnalysis.hidden = true;
+  lastAnalysis = "";
 
- canvas.style.display = "block";
- result.style.display = "none";
- saveAnalysis.hidden = true;
- lastAnalysis = "";
-
- status.textContent = "تم التقاط الصورة. جاهزة للتحليل.";
+  status.textContent = "تم التقاط الصورة. جاهزة للتحليل.";
 });
 
 stop.addEventListener("click",() => {
- stopCamera();
- status.textContent = "الكاميرا متوقفة.";
+  stopCamera();
+  status.textContent = "الكاميرا متوقفة.";
 });
 
 window.addEventListener("pagehide",stopCamera);
 
 /* تحليل الصورة */
 analyze.addEventListener("click",async() => {
-
- if(!canvas.width) {
-  status.textContent = "التقط صورة أولاً.";
-  return;
- }
-
- analyze.disabled = true;
- result.style.display = "none";
- saveAnalysis.hidden = true;
-
- status.textContent = "جارٍ إرسال الصورة للتحليل...";
-
- try {
-
-  const imageBase64 = canvas.toDataURL("image/jpeg",0.8).split(",")[1];
-
-  const userQuestion = question.value.trim();
-
-  const prompt = (userQuestion ||
-   "اشرح محتوى الصورة بالتفصيل واذكر الأشياء الظاهرة والتفاصيل المهمة.") +
-   "\n\nأجب باللغة العربية. ميّز بين ما تراه فعلاً وما تستنتجه، ولا تختلق معلومات.";
-
-  const response = await fetch(API_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    imageBase64,
-    mimeType:"image/jpeg",
-    prompt
-   })
-  });
-
-  const data = await response.json().catch(() => ({}));
-
-  if(!response.ok) {
-   throw new Error(data.details || data.error || "خطأ بالخادم: " + response.status);
+  if(!canvas.width) {
+    status.textContent = "التقط صورة أولاً.";
+    return;
   }
 
-  if(typeof data.answer !== "string" || !data.answer.trim()) {
-   throw new Error("الخادم لم يرجع إجابة صالحة.");
+  analyze.disabled = true;
+  result.style.display = "none";
+  saveAnalysis.hidden = true;
+  status.textContent = "جارٍ إرسال الصورة للتحليل...";
+
+  try {
+    const imageBase64 = canvas.toDataURL("image/jpeg",0.8).split(",")[1];
+    const userQuestion = question.value.trim();
+
+    const prompt = (userQuestion ||
+      "اشرح محتوى الصورة بالتفصيل واذكر الأشياء الظاهرة والتفاصيل المهمة.") +
+      "\n\nأجب باللغة العربية. ميّز بين ما تراه فعلاً وما تستنتجه، ولا تختلق معلومات.";
+
+    const response = await fetch(API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        imageBase64,
+        mimeType:"image/jpeg",
+        prompt
+      })
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if(!response.ok) {
+      throw new Error(data.details || data.error || "خطأ بالخادم: " + response.status);
+    }
+
+    if(typeof data.answer !== "string" || !data.answer.trim()) {
+      throw new Error("الخادم لم يرجع إجابة صالحة.");
+    }
+
+    lastAnalysis = data.answer;
+    result.textContent = data.answer;
+    result.style.display = "block";
+    saveAnalysis.hidden = false;
+    status.textContent = "اكتمل التحليل بنجاح.";
+
+  } catch(error) {
+    status.textContent = "فشل التحليل: " + error.message;
+  } finally {
+    analyze.disabled = false;
   }
-
-  lastAnalysis = data.answer;
-  result.textContent = data.answer;
-  result.style.display = "block";
-  saveAnalysis.hidden = false;
-
-  status.textContent = "اكتمل التحليل بنجاح.";
-
- } catch(error) {
-  status.textContent = "فشل التحليل: " + error.message;
- } finally {
-  analyze.disabled = false;
- }
 });
 
-/* قراءة الذاكرة */
+/* قراءة الذكريات */
 function getMemories() {
- try {
-  const raw = localStorage.getItem(MEMORY_KEY);
+  try {
+    const raw = localStorage.getItem(MEMORY_KEY);
+    if(!raw) return [];
 
-  if(!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
 
-  const parsed = JSON.parse(raw);
-
-  return Array.isArray(parsed) ? parsed : [];
-
- } catch(error) {
-  console.error(error);
-  alert("تعذرت قراءة الذاكرة. لا تحذف بيانات الموقع.");
-  return [];
- }
+  } catch(error) {
+    console.error(error);
+    alert("تعذرت قراءة الذاكرة. لا تحذف بيانات الموقع.");
+    return [];
+  }
 }
 
-/* حفظ الذاكرة */
+/* حفظ الذكريات */
 function saveMemories(memories) {
- try {
-  localStorage.setItem(MEMORY_KEY,JSON.stringify(memories));
-  return true;
-
- } catch(error) {
-  alert("تعذّر الحفظ. تحقق من مساحة التخزين.");
-  return false;
- }
+  try {
+    localStorage.setItem(MEMORY_KEY,JSON.stringify(memories));
+    return true;
+  } catch(error) {
+    alert("تعذّر الحفظ. تحقق من مساحة التخزين.");
+    return false;
+  }
 }
 
 function newId() {
- return Date.now().toString() + "_" + Math.random().toString(36).slice(2);
+  return Date.now().toString() + "_" + Math.random().toString(36).slice(2);
 }
 
-/* إضافة ذكرى */
+/* إضافة ذكرى جديدة */
 function addMemory(details,title,category,summary) {
+  const text = String(details || "").trim();
+  const name = String(title || "").trim();
 
- const text = String(details || "").trim();
- const name = String(title || "").trim();
+  if(!text || !name) return false;
 
- if(!text || !name) return false;
+  const memories = getMemories();
 
- const memories = getMemories();
+  memories.unshift({
+    id:newId(),
+    title:name,
+    summary:(summary || text).slice(0,160),
+    details:text,
+    category:category || "معلومة",
+    createdAt:new Date().toISOString()
+  });
 
- memories.unshift({
-  id:newId(),
-  title:name,
-  summary:(summary || text).slice(0,160),
-  details:text,
-  category:category || "معلومة",
-  createdAt:new Date().toISOString()
- });
+  if(saveMemories(memories)) {
+    renderMemories();
+    return true;
+  }
 
- if(saveMemories(memories)) {
-  renderMemories();
-  return true;
- }
-
- return false;
+  return false;
 }
 
-/* حفظ التحليل */
+/* حفظ التحليل في الذاكرة */
 saveAnalysis.addEventListener("click",() => {
+  if(!lastAnalysis.trim()) return;
 
- if(!lastAnalysis.trim()) return;
+  const title = prompt("اكتب عنواناً مختصراً للذكرى:");
+  if(title === null || !title.trim()) return;
 
- const title = prompt("اكتب عنواناً مختصراً للذكرى:");
+  const summary = prompt("اكتب ملخصاً قصيراً:") || lastAnalysis.slice(0,160);
 
- if(title === null || !title.trim()) return;
-
- const summary = prompt("اكتب ملخصاً قصيراً:") || lastAnalysis.slice(0,160);
-
- if(addMemory(lastAnalysis,title,"معلومة",summary)) {
-  saveAnalysis.textContent = "تم الحفظ ✓";
-  saveAnalysis.disabled = true;
- }
+  if(addMemory(lastAnalysis,title,"معلومة",summary)) {
+    saveAnalysis.textContent = "تم الحفظ ✓";
+    saveAnalysis.disabled = true;
+  }
 });
 
-/* حفظ ملاحظة */
+/* حفظ الملاحظة من النافذة */
 $("save-note").addEventListener("click",() => {
+  if(!memoryTitle.value.trim()) {
+    alert("اكتب عنواناً للذكرى.");
+    memoryTitle.focus();
+    return;
+  }
 
- if(!memoryTitle.value.trim()) {
-  alert("اكتب عنواناً للذكرى.");
-  return;
- }
+  if(!memoryNote.value.trim()) {
+    alert("اكتب المعلومة أولاً.");
+    memoryNote.focus();
+    return;
+  }
 
- if(!memoryNote.value.trim()) {
-  alert("اكتب المعلومة أولاً.");
-  return;
- }
-
- if(addMemory(
-  memoryNote.value,
-  memoryTitle.value,
-  memoryCategory.value
- )) {
-  memoryTitle.value = "";
-  memoryNote.value = "";
- }
+  if(addMemory(
+    memoryNote.value,
+    memoryTitle.value,
+    memoryCategory.value
+  )) {
+    memoryTitle.value = "";
+    memoryNote.value = "";
+    memoryCategory.value = "معلومة";
+    closeAddModal();
+  }
 });
+
+/* إنشاء عنصر نصي آمن */
+function makeTextElement(tag,className,text) {
+  const element = document.createElement(tag);
+  if(className) element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+/* زر أيقونة صغير */
+function makeIconButton(symbol,label,className,handler) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "icon-action " + (className || "");
+  button.textContent = symbol;
+  button.title = label;
+  button.setAttribute("aria-label",label);
+  button.addEventListener("click",handler);
+  return button;
+}
 
 /* عرض الذكريات */
 function renderMemories() {
+  const memories = getMemories();
 
- const memories = getMemories();
+  memoryList.replaceChildren();
 
- memoryList.replaceChildren();
+  $("memory-count").textContent = memories.length + " ذكرى";
+  $("settings-memory-count").textContent =
+    "عدد الذكريات المحفوظة: " + memories.length;
 
- memoryCount.textContent = "عدد الذكريات: " + memories.length;
+  $("home-memory-count").textContent = memories.length;
+  $("home-pinned-count").textContent =
+    memories.filter(memory => !!memory.pinned).length;
 
- $("settings-memory-count").textContent =
-  "عدد الذكريات المحفوظة: " + memories.length;
+  const term = memorySearch.value.trim().toLowerCase();
+  const filter = memoryFilter.value;
 
- const term = memorySearch.value.trim().toLowerCase();
- const filter = memoryFilter.value;
+  const filtered = memories.filter(memory => {
+    const title = memory.title || memory.type || "";
+    const category = memory.category || "معلومة";
+    const details = memory.details || memory.content || "";
+    const summary = memory.summary || "";
 
- const filtered = memories.filter(memory => {
+    const searchable = [title,category,details,summary]
+      .join(" ").toLowerCase();
 
-  const title = memory.title || memory.type || "";
-  const category = memory.category || "معلومة";
-  const details = memory.details || memory.content || "";
-  const summary = memory.summary || "";
+    return searchable.includes(term) &&
+      (filter === "الكل" || category === filter);
 
-  const searchable = [title,category,details,summary]
-   .join(" ").toLowerCase();
+  }).sort((a,b) => Number(!!b.pinned)-Number(!!a.pinned));
 
-  return searchable.includes(term) &&
-   (filter === "الكل" || category === filter);
+  if(!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
 
- }).sort((a,b) => Number(!!b.pinned)-Number(!!a.pinned));
+    const icon = makeTextElement("div","empty-icon",memories.length ? "⌕" : "🧠");
+    const title = makeTextElement(
+      "strong",
+      "",
+      memories.length ? "ما لقينا نتائج" : "ذاكرتك بانتظار أول ذكرى"
+    );
+    const message = makeTextElement(
+      "p",
+      "",
+      memories.length
+        ? "جرّب كلمة بحث ثانية أو غيّر التصنيف."
+        : "اضغط على إضافة ذكرى جديدة حتى تحفظ أول معلومة."
+    );
 
- if(!filtered.length) {
-  const empty = document.createElement("div");
-  empty.id = "memory-empty";
-  empty.textContent = memories.length
-   ? "ما لقينا ذكريات تطابق البحث."
-   : "ماكو ذكريات محفوظة حالياً.";
+    empty.append(icon,title,message);
+    memoryList.append(empty);
+    return;
+  }
 
-  memoryList.append(empty);
-  return;
- }
+  filtered.forEach(memory => {
+    const item = document.createElement("article");
+    item.className = "memory-item";
 
- filtered.forEach(memory => {
+    const top = document.createElement("div");
+    top.className = "memory-card-top";
 
-  const item = document.createElement("article");
-  item.className = "memory-item";
+    const heading = makeTextElement(
+      "div",
+      "memory-title",
+      memory.title || memory.type || "ذكرى"
+    );
 
-  const heading = document.createElement("div");
-  heading.className = "memory-title";
-  heading.textContent = memory.title || memory.type || "ذكرى";
+    const category = makeTextElement(
+      "span",
+      "memory-category",
+      memory.category || "معلومة"
+    );
 
-  const category = document.createElement("small");
-  category.className = "memory-meta";
-  category.textContent = "التصنيف: " + (memory.category || "معلومة");
+    top.append(heading,category);
 
-  const full = memory.details || memory.content || "";
-  const preview = memory.summary || full;
+    const full = memory.details || memory.content || "";
+    const preview = memory.summary || full;
 
-  const summary = document.createElement("div");
-  summary.className = "memory-summary";
-  summary.textContent = preview.length > 140
-   ? preview.slice(0,140) + "..."
-   : preview;
+    const summary = makeTextElement(
+      "div",
+      "memory-summary",
+      preview.length > 180 ? preview.slice(0,180) + "..." : preview
+    );
 
-  const details = document.createElement("div");
-  details.className = "memory-details";
-  details.textContent = full;
+    const details = makeTextElement("div","memory-details",full);
 
-  const show = document.createElement("button");
-  show.className = "secondary";
-  show.textContent = "عرض التفاصيل";
+    const show = makeTextElement("button","details-toggle","عرض التفاصيل");
+    show.type = "button";
 
-  show.addEventListener("click",() => {
-   const opening = details.style.display !== "block";
-   details.style.display = opening ? "block" : "none";
-   show.textContent = opening ? "إخفاء التفاصيل" : "عرض التفاصيل";
+    show.addEventListener("click",() => {
+      const opening = details.style.display !== "block";
+      details.style.display = opening ? "block" : "none";
+      show.textContent = opening ? "إخفاء التفاصيل" : "عرض التفاصيل";
+    });
+
+    const bottom = document.createElement("div");
+    bottom.className = "memory-card-bottom";
+
+    const date = makeTextElement(
+      "small",
+      "memory-date",
+      memory.createdAt
+        ? new Date(memory.createdAt).toLocaleString("ar-IQ")
+        : ""
+    );
+
+    const actions = document.createElement("div");
+    actions.className = "memory-actions";
+
+    const pin = makeIconButton(
+      memory.pinned ? "★" : "☆",
+      memory.pinned ? "إلغاء التثبيت" : "تثبيت",
+      "pin" + (memory.pinned ? " pinned" : ""),
+      () => {
+        const all = getMemories();
+        const target = all.find(m => m.id === memory.id);
+
+        if(target) {
+          target.pinned = !target.pinned;
+          if(saveMemories(all)) renderMemories();
+        }
+      }
+    );
+
+    const edit = makeIconButton(
+      "✎",
+      "تعديل الذكرى",
+      "",
+      () => editMemory(memory.id,item)
+    );
+
+    const remove = makeIconButton(
+      "⌫",
+      "حذف الذكرى",
+      "delete",
+      () => {
+        if(!confirm("تريد حذف هذه الذكرى؟")) return;
+
+        const all = getMemories().filter(m => m.id !== memory.id);
+        if(saveMemories(all)) renderMemories();
+      }
+    );
+
+    actions.append(pin,edit,remove);
+    bottom.append(date,actions);
+
+    item.append(top,summary,show,details,bottom);
+    memoryList.append(item);
   });
-
-  const pin = document.createElement("button");
-  pin.className = "memory-pin" + (memory.pinned ? " pinned" : "");
-  pin.textContent = memory.pinned ? "⭐ مثبتة" : "☆ تثبيت";
-
-  pin.addEventListener("click",() => {
-   const all = getMemories();
-   const target = all.find(m => m.id === memory.id);
-
-   if(target) {
-    target.pinned = !target.pinned;
-
-    if(saveMemories(all)) renderMemories();
-   }
-  });
-
-  const edit = document.createElement("button");
-  edit.className = "secondary";
-  edit.textContent = "تعديل الذكرى";
-
-  edit.addEventListener("click",() => editMemory(memory.id,item));
-
-  const date = document.createElement("small");
-  date.className = "memory-date";
-  date.textContent = memory.createdAt
-   ? new Date(memory.createdAt).toLocaleString("ar-IQ")
-   : "";
-
-  const remove = document.createElement("button");
-  remove.className = "danger";
-  remove.textContent = "حذف الذكرى";
-
-  remove.addEventListener("click",() => {
-   if(!confirm("تريد حذف هذه الذكرى؟")) return;
-
-   const all = getMemories().filter(m => m.id !== memory.id);
-
-   if(saveMemories(all)) renderMemories();
-  });
-
-  item.append(
-   heading,category,summary,show,pin,edit,details,date,remove
-  );
-
-  memoryList.append(item);
- });
 }
 
 /* تعديل ذكرى */
 function editMemory(id,item) {
+  const memories = getMemories();
+  const memory = memories.find(m => m.id === id);
 
- const memories = getMemories();
- const memory = memories.find(m => m.id === id);
+  if(!memory) return;
 
- if(!memory) return;
+  const existing = item.querySelector(".memory-edit-form");
 
- const existing = item.querySelector(".memory-edit-form");
-
- if(existing) {
-  existing.remove();
-  return;
- }
-
- const form = document.createElement("div");
- form.className = "memory-edit-form";
-
- function addField(labelText,element) {
-  const label = document.createElement("label");
-  label.textContent = labelText;
-  form.append(label,element);
- }
-
- const title = document.createElement("input");
- title.value = memory.title || "";
-
- const category = document.createElement("select");
-
- ["معلومة","تفضيل","جهاز","مشروع","مؤقت","ملاحظة"].forEach(value => {
-  const option = document.createElement("option");
-  option.value = value;
-  option.textContent = value;
-  category.append(option);
- });
-
- category.value = memory.category || "معلومة";
-
- const summary = document.createElement("textarea");
- summary.value = memory.summary || "";
-
- const details = document.createElement("textarea");
- details.value = memory.details || memory.content || "";
-
- addField("عنوان الذكرى",title);
- addField("التصنيف",category);
- addField("الملخص",summary);
- addField("التفاصيل الكاملة",details);
-
- const actions = document.createElement("div");
- actions.className = "memory-edit-actions";
-
- const save = document.createElement("button");
- save.textContent = "حفظ التعديلات";
-
- const cancel = document.createElement("button");
- cancel.className = "secondary";
- cancel.textContent = "إلغاء";
-
- save.addEventListener("click",() => {
-
-  if(!title.value.trim() || !details.value.trim()) {
-   alert("العنوان والتفاصيل مطلوبان.");
-   return;
+  if(existing) {
+    existing.remove();
+    return;
   }
 
-  const latest = getMemories();
-  const target = latest.find(m => m.id === id);
+  const form = document.createElement("div");
+  form.className = "memory-edit-form";
 
-  if(!target) return;
-
-  target.title = title.value.trim();
-  target.category = category.value;
-  target.summary = summary.value.trim();
-  target.details = details.value.trim();
-
-  if(saveMemories(latest)) {
-   renderMemories();
-   alert("تم تعديل الذكرى.");
+  function addField(labelText,element) {
+    const label = document.createElement("label");
+    label.textContent = labelText;
+    form.append(label,element);
   }
- });
 
- cancel.addEventListener("click",() => form.remove());
+  const title = document.createElement("input");
+  title.value = memory.title || "";
 
- actions.append(save,cancel);
- form.append(actions);
- item.append(form);
+  const category = document.createElement("select");
+
+  ["معلومة","تفضيل","جهاز","مشروع","مؤقت","ملاحظة"].forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    category.append(option);
+  });
+
+  category.value = memory.category || "معلومة";
+
+  const summary = document.createElement("textarea");
+  summary.value = memory.summary || "";
+
+  const details = document.createElement("textarea");
+  details.value = memory.details || memory.content || "";
+
+  addField("عنوان الذكرى",title);
+  addField("التصنيف",category);
+  addField("الملخص",summary);
+  addField("التفاصيل الكاملة",details);
+
+  const actions = document.createElement("div");
+  actions.className = "memory-edit-actions";
+
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "primary-btn";
+  save.textContent = "حفظ التعديلات";
+
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "secondary-btn";
+  cancel.textContent = "إلغاء";
+
+  save.addEventListener("click",() => {
+    if(!title.value.trim() || !details.value.trim()) {
+      alert("العنوان والتفاصيل مطلوبان.");
+      return;
+    }
+
+    const latest = getMemories();
+    const target = latest.find(m => m.id === id);
+
+    if(!target) return;
+
+    target.title = title.value.trim();
+    target.category = category.value;
+    target.summary = summary.value.trim();
+    target.details = details.value.trim();
+
+    if(saveMemories(latest)) {
+      renderMemories();
+    }
+  });
+
+  cancel.addEventListener("click",() => form.remove());
+
+  actions.append(save,cancel);
+  form.append(actions);
+  item.append(form);
 }
 
 /* البحث والتصفية */
-memorySearch.addEventListener("input", () => {
- renderMemories();
-});
-
-memoryFilter.addEventListener("change", () => {
- renderMemories();
-});
+memorySearch.addEventListener("input",renderMemories);
+memoryFilter.addEventListener("change",renderMemories);
 
 /* تصدير نسخة احتياطية */
-$("export-memory").addEventListener("click", () => {
- const memories = getMemories();
+$("export-memory").addEventListener("click",() => {
+  const memories = getMemories();
 
- if(!memories.length) {
-  alert("ماكو ذكريات حتى تصدّرها.");
-  return;
- }
+  if(!memories.length) {
+    alert("ماكو ذكريات حتى تصدّرها.");
+    return;
+  }
 
- const backup = {
-  app: "Your Second Eye",
-  formatVersion: 1,
-  exportedAt: new Date().toISOString(),
-  memories
- };
+  const backup = {
+    app:"Your Second Eye",
+    formatVersion:1,
+    exportedAt:new Date().toISOString(),
+    memories
+  };
 
- const blob = new Blob(
-  [JSON.stringify(backup,null,2)],
-  {type:"application/json;charset=utf-8"}
- );
+  const blob = new Blob(
+    [JSON.stringify(backup,null,2)],
+    {type:"application/json;charset=utf-8"}
+  );
 
- const url = URL.createObjectURL(blob);
- const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
 
- link.href = url;
- link.download = "your-second-eye-backup-" +
-  new Date().toISOString().slice(0,10) + ".json";
+  link.href = url;
+  link.download = "your-second-eye-backup-" +
+    new Date().toISOString().slice(0,10) + ".json";
 
- document.body.append(link);
- link.click();
- link.remove();
+  document.body.append(link);
+  link.click();
+  link.remove();
 
- URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url),1000);
 });
 
 /* استيراد نسخة احتياطية */
 const memoryFile = $("memory-file");
 
-$("import-memory").addEventListener("click", () => {
- memoryFile.click();
+$("import-memory").addEventListener("click",() => {
+  memoryFile.click();
 });
 
-memoryFile.addEventListener("change", async () => {
- const file = memoryFile.files?.[0];
+memoryFile.addEventListener("change",async() => {
+  const file = memoryFile.files?.[0];
+  if(!file) return;
 
- if(!file) return;
+  try {
+    const text = await file.text();
+    const backup = JSON.parse(text);
 
- try {
-  const text = await file.text();
-  const backup = JSON.parse(text);
+    if(
+      !backup ||
+      backup.app !== "Your Second Eye" ||
+      !Array.isArray(backup.memories)
+    ) {
+      throw new Error("صيغة النسخة الاحتياطية غير صحيحة.");
+    }
 
-  if(
-   !backup ||
-   backup.app !== "Your Second Eye" ||
-   !Array.isArray(backup.memories)
-  ) {
-   throw new Error("صيغة النسخة الاحتياطية غير صحيحة.");
+    const imported = backup.memories.filter(memory =>
+      memory &&
+      typeof memory === "object" &&
+      !Array.isArray(memory) &&
+      (typeof memory.details === "string" ||
+       typeof memory.content === "string") &&
+      (typeof memory.title === "string" ||
+       typeof memory.type === "string")
+    );
+
+    if(!imported.length) {
+      throw new Error("ماكو ذكريات صالحة داخل الملف.");
+    }
+
+    if(!confirm(
+      "راح ندمج " + imported.length +
+      " ذكرى مع ذكرياتك الحالية. ما راح نحذف الموجود. نكمل؟"
+    )) {
+      return;
+    }
+
+    const current = getMemories();
+    const existingIds = new Set(
+      current.map(memory => memory.id).filter(Boolean)
+    );
+
+    let added = 0;
+
+    imported.forEach(memory => {
+      const copy = {...memory};
+
+      if(copy.id && existingIds.has(copy.id)) return;
+      if(!copy.id) copy.id = newId();
+
+      existingIds.add(copy.id);
+
+      if(!copy.category) copy.category = "معلومة";
+      if(!copy.summary) {
+        copy.summary = copy.details || copy.content || "";
+      }
+
+      current.push(copy);
+      added++;
+    });
+
+    if(saveMemories(current)) {
+      renderMemories();
+      alert("اكتمل الاستيراد. تمت إضافة " + added + " ذكرى.");
+    }
+
+  } catch(error) {
+    alert("تعذّر استيراد الملف: " + error.message);
+  } finally {
+    memoryFile.value = "";
   }
+});
 
-  const imported = backup.memories.filter(memory =>
-   memory &&
-   typeof memory === "object" &&
-   !Array.isArray(memory) &&
-   (typeof memory.details === "string" ||
-    typeof memory.content === "string") &&
-   (typeof memory.title === "string" ||
-    typeof memory.type === "string")
-  );
+/* مسح جميع الذكريات - يبقى خياراً صريحاً داخل الإعدادات */
+$("clear-memory").addEventListener("click",() => {
+  const memories = getMemories();
 
-  if(!imported.length) {
-   throw new Error("ماكو ذكريات صالحة داخل الملف.");
+  if(!memories.length) {
+    alert("الذاكرة فارغة أصلاً.");
+    return;
   }
 
   if(!confirm(
-   "راح ندمج " + imported.length +
-   " ذكرى مع ذكرياتك الحالية. ما راح نحذف الموجود. نكمل؟"
-  )) {
-   return;
+    "تحذير: راح يتم حذف جميع الذكريات من هذا المتصفح. هل أنت متأكد؟"
+  )) return;
+
+  if(!confirm(
+    "تأكيد أخير: تأكد عندك نسخة احتياطية قبل الحذف. تريد المتابعة؟"
+  )) return;
+
+  if(saveMemories([])) {
+    renderMemories();
+    alert("تم مسح الذكريات.");
   }
-
-  const current = getMemories();
-  const existingIds = new Set(
-   current.map(memory => memory.id).filter(Boolean)
-  );
-
-  let added = 0;
-
-  imported.forEach(memory => {
-   const copy = {...memory};
-
-   if(copy.id && existingIds.has(copy.id)) {
-    return;
-   }
-
-   if(!copy.id) {
-    copy.id = newId();
-   }
-
-   existingIds.add(copy.id);
-
-   if(!copy.category) copy.category = "معلومة";
-   if(!copy.summary) {
-    copy.summary = copy.details || copy.content || "";
-   }
-
-   current.push(copy);
-   added++;
-  });
-
-  if(saveMemories(current)) {
-   renderMemories();
-   alert("اكتمل الاستيراد. تمت إضافة " + added + " ذكرى.");
-  }
-
- } catch(error) {
-  alert("تعذّر استيراد الملف: " + error.message);
- } finally {
-  memoryFile.value = "";
- }
 });
 
-/* مسح جميع الذكريات */
-$("clear-memory").addEventListener("click", () => {
- const memories = getMemories();
-
- if(!memories.length) {
-  alert("الذاكرة فارغة أصلاً.");
-  return;
- }
-
- if(!confirm(
-  "تحذير: راح يتم حذف جميع الذكريات من هذا المتصفح. هل أنت متأكد؟"
- )) {
-  return;
- }
-
- if(!confirm(
-  "تأكيد أخير: تأكد عندك نسخة احتياطية قبل الحذف. تريد المتابعة؟"
- )) {
-  return;
- }
-
- if(saveMemories([])) {
-  renderMemories();
-  alert("تم مسح الذكريات.");
- }
-});
-
-/* التهيئة الأولية */
+/* التهيئة */
 function initializeApp() {
- renderMemories();
- showView("home");
+  renderMemories();
+  showView("home");
 }
 
 initializeApp();
