@@ -262,12 +262,10 @@ video,canvas{
 .upload-image{
   background:#334155;
   color:white;
-}
-
-.camera-icon-btn:active{
+}.camera-icon-btn:active{
   transform:scale(.93);
-}.
-camera-icon-btn[hidden],
+}
+.camera-icon-btn[hidden],
 #capture[hidden]{
   display:none !important;
 }
@@ -877,8 +875,58 @@ if(currentCamera !== "user" && currentCamera !== "environment") {
   currentCamera = "environment";
 }
 
+
+function waitForVideoFrame(video, timeout = 10000) {
+  return new Promise((resolve, reject) => {
+    if (video.videoWidth > 0 && video.readyState >= 2) {
+      resolve();
+      return;
+    }
+
+    let finished = false;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      video.removeEventListener("loadeddata", check);
+      video.removeEventListener("playing", check);
+    };
+
+    const finish = (error) => {
+      if (finished) return;
+      finished = true;
+      cleanup();
+
+      if (error) reject(error);
+      else resolve();
+    };
+
+    const check = () => {
+      if (video.videoWidth > 0 && video.readyState >= 2) {
+        finish();
+      }
+    };
+
+    const timer = setTimeout(() => {
+      finish(new Error("انتهت مهلة انتظار صورة الكاميرا."));
+    }, timeout);
+
+    video.addEventListener("loadeddata", check);
+    video.addEventListener("playing", check);
+
+    if (typeof video.requestVideoFrameCallback === "function") {
+      video.requestVideoFrameCallback(() => {
+        check();
+
+        if (!finished && video.videoWidth > 0) {
+          finish();
+        }
+      });
+    }
+  });
+}
+
 async function openCamera() {
-  if(!navigator.mediaDevices?.getUserMedia) {
+  if (!navigator.mediaDevices?.getUserMedia) {
     status.textContent =
       "المتصفح لا يدعم الكاميرا أو الموقع غير مفتوح عبر HTTPS.";
     return;
@@ -887,50 +935,70 @@ async function openCamera() {
   start.disabled = true;
   switchCamera.disabled = true;
 
+  status.textContent = "جارٍ تشغيل الكاميرا وانتظار الصورة...";
+
   try {
-    if(stream) {
+    if (stream) {
       stream.getTracks().forEach(track => track.stop());
       stream = null;
     }
 
+    camera.pause();
+    camera.srcObject = null;
+
     stream = await navigator.mediaDevices.getUserMedia({
-      video:{
-        facingMode:{ideal:currentCamera}
+      video: {
+        facingMode: { ideal: currentCamera }
       },
-      audio:false
+      audio: false
     });
 
     camera.srcObject = stream;
-    await camera.play();
-
     camera.style.display = "block";
     canvas.style.display = "none";
+
+    await camera.play();
+    await waitForVideoFrame(camera);
+
+    const videoTrack = stream.getVideoTracks()[0];
+
+    if (!videoTrack || videoTrack.readyState !== "live") {
+      throw new Error("بث الكاميرا توقف.");
+    }
+
+    if (!camera.videoWidth || !camera.videoHeight) {
+      throw new Error("لم تصل صورة من الكاميرا.");
+    }
 
     start.hidden = true;
     stop.hidden = false;
     capture.hidden = false;
     switchCamera.hidden = false;
 
+    localStorage.setItem(CAMERA_KEY, currentCamera);
+
     status.textContent =
       currentCamera === "user"
-        ? "الكاميرا الأمامية تعمل."
-        : "الكاميرا الخلفية تعمل.";
+        ? "الكاميرا الأمامية تعمل والصورة جاهزة."
+        : "الكاميرا الخلفية تعمل والصورة جاهزة.";
 
-  } catch(error) {
-    if(stream) {
+  } catch (error) {
+    if (stream) {
       stream.getTracks().forEach(track => track.stop());
       stream = null;
     }
 
+    camera.pause();
     camera.srcObject = null;
-
-    status.textContent =
-      "تعذّر تشغيل الكاميرا: " + error.message;
+    camera.style.display = "none";
 
     start.hidden = false;
     stop.hidden = true;
     capture.hidden = true;
     switchCamera.hidden = true;
+
+    status.textContent =
+      "تعذّر تشغيل الكاميرا: " + error.message;
 
   } finally {
     start.disabled = false;
@@ -938,7 +1006,6 @@ async function openCamera() {
   }
 }
 
-function stopCamera() {
   if(stream) {
     stream.getTracks().forEach(track => track.stop());
   }
