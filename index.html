@@ -199,12 +199,6 @@ video,canvas{
   border-radius:16px;
   margin-top:12px;
   background:#050811;
-video,canvas{
-  display:none;
-  width:100%;
-  border-radius:16px;
-  margin-top:12px;
-  background:#050811;
 }
 
 .camera-controls{
@@ -226,6 +220,7 @@ video,canvas{
   transition:.2s;
   padding:15px;
   margin:0;
+  box-sizing:border-box;
 }
 
 .camera-icon-btn svg{
@@ -236,6 +231,7 @@ video,canvas{
   stroke-width:2;
   stroke-linecap:round;
   stroke-linejoin:round;
+  display:block;
 }
 
 .start-camera{
@@ -255,8 +251,6 @@ video,canvas{
 
 .camera-icon-btn:active{
   transform:scale(.93);
-}
-}
 }
 #status{
   color:var(--muted);
