@@ -1005,7 +1005,7 @@ async function openCamera() {
     switchCamera.disabled = false;
   }
 }
-
+function stopCamera() {
   if(stream) {
     stream.getTracks().forEach(track => track.stop());
   }
