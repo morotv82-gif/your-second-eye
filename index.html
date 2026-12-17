@@ -759,9 +759,7 @@ footer{
         4× <small>تكبير أعلى وتفاصيل أكبر</small>
       </button>
     </div>
-    <label for="enhance-instructions">تعليمات إضافية (اختياري)</label>
-    <textarea id="enhance-instructions" rows="2" placeholder="مثلاً: حافظ على الألوان كما هي..."></textarea>
-    <p class="enhance-note">التعليمات الإضافية لا تغيّر طريقة المعالجة المحافظة حالياً؛ أي تعديل يغيّر محتوى الصورة يحتاج اختيار خدمة مناسبة لاحقاً.</p>
+    <p class="enhance-note">المعالجة تتم داخل متصفحك على جهازك. أول مرة قد تحتاج تنزيل ملفات النموذج، وبعدها يمكن للمتصفح الاحتفاظ بها مؤقتاً.</p>
     <button id="enhance-start" type="button" class="primary-btn">✨ ابدأ تحسين الصورة</button>
     <p id="enhance-status" class="enhance-status" role="status" aria-live="polite">اختار صورة حتى نبدأ.</p>
   </div>
@@ -1164,8 +1162,7 @@ document.querySelectorAll("[data-analysis-mode]").forEach(button => {
 setAnalysisMode("capture");
 
 
-/* تحسين الصور — يتصل بخدمة Worker منفصلة حتى لا يؤثر على التحليل */
-const ENHANCE_API_URL = "https://YOUR-IMAGE-WORKER.workers.dev";
+/* تحسين الصور — معالجة محلية داخل المتصفح دون رفع الصور إلى خادم */
 const enhanceFile = $("enhance-file");
 const enhanceOriginal = $("enhance-original");
 const enhanceOriginalWrap = $("enhance-original-wrap");
@@ -1175,19 +1172,28 @@ const enhanceResult = $("enhance-result");
 let enhanceSourceFile = null;
 let enhanceSourceUrl = "";
 let enhanceScale = 2;
-let enhancePollTimer = null;
+let enhanceResultUrl = "";
+const enhancePipelines = new Map();
+const TRANSFORMERS_MODULE_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+const ENHANCE_MODELS = {
+  2: "Xenova/swin2SR-classical-sr-x2-64",
+  4: "thisismert/real-esrgan-onnx"
+};
 
 function setEnhanceStatus(message) {
   enhanceStatus.textContent = message;
 }
 function clearEnhanceImage() {
-  if(enhancePollTimer) clearTimeout(enhancePollTimer);
-  enhancePollTimer = null;
   if(enhanceSourceUrl) URL.revokeObjectURL(enhanceSourceUrl);
+  if(enhanceResultUrl) URL.revokeObjectURL(enhanceResultUrl);
   enhanceSourceUrl = "";
+  enhanceResultUrl = "";
   enhanceSourceFile = null;
   enhanceFile.value = "";
   enhanceOriginal.removeAttribute("src");
+  $("enhance-after").removeAttribute("src");
+  $("enhance-before").removeAttribute("src");
+  $("enhance-download").removeAttribute("href");
   enhanceOriginalWrap.hidden = true;
   enhanceResult.hidden = true;
   setEnhanceStatus("اختار صورة حتى نبدأ.");
@@ -1207,6 +1213,8 @@ enhanceFile.addEventListener("change",() => {
     return;
   }
   if(enhanceSourceUrl) URL.revokeObjectURL(enhanceSourceUrl);
+  if(enhanceResultUrl) URL.revokeObjectURL(enhanceResultUrl);
+  enhanceResultUrl = "";
   enhanceSourceFile = file;
   enhanceSourceUrl = URL.createObjectURL(file);
   enhanceOriginal.src = enhanceSourceUrl;
@@ -1226,109 +1234,88 @@ document.querySelectorAll("[data-enhance-scale]").forEach(button => {
   });
 });
 
-async function makeEnhanceDataUrl(file) {
-  const dataUrl = await new Promise((resolve,reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error("تعذرت قراءة الصورة."));
-    reader.readAsDataURL(file);
-  });
-  if(typeof dataUrl !== "string") throw new Error("صيغة الصورة غير صالحة.");
-  if(dataUrl.length <= 950000) return dataUrl;
+async function getEnhancePipeline(scale) {
+  const model = ENHANCE_MODELS[scale] || ENHANCE_MODELS[2];
+  const key = scale + ":" + model;
+  if(enhancePipelines.has(key)) return enhancePipelines.get(key);
 
-  const image = await new Promise((resolve,reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("تعذر تجهيز الصورة للرفع."));
-    img.src = dataUrl;
-  });
+  const loading = (async() => {
+    setEnhanceStatus("جارٍ تحميل أدوات التحسين لأول مرة...");
+    const { pipeline } = await import(TRANSFORMERS_MODULE_URL);
+    if(navigator.gpu) {
+      try {
+        setEnhanceStatus("جارٍ تجهيز المعالجة المسرّعة على جهازك...");
+        return await pipeline("image-to-image",model,{device:"webgpu"});
+      } catch(webgpuError) {
+        console.warn("WebGPU unavailable for image enhancement; using WASM.",webgpuError);
+      }
+    }
+    setEnhanceStatus("جارٍ تجهيز المعالجة على المعالج...");
+    return await pipeline("image-to-image",model,{device:"wasm"});
+  })();
+
+  enhancePipelines.set(key,loading);
+  try {
+    return await loading;
+  } catch(error) {
+    enhancePipelines.delete(key);
+    throw error;
+  }
+}
+
+async function rawImageToBlob(rawImage) {
+  if(!rawImage || !rawImage.data || !rawImage.width || !rawImage.height) {
+    throw new Error("النموذج لم يرجع صورة صالحة.");
+  }
   const canvas = document.createElement("canvas");
-  let scale = Math.min(1,2600 / Math.max(image.naturalWidth,image.naturalHeight));
-  let result = "";
-  for(let attempt=0;attempt<8;attempt++) {
-    canvas.width = Math.max(1,Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1,Math.round(image.naturalHeight * scale));
-    const context = canvas.getContext("2d");
-    context.drawImage(image,0,0,canvas.width,canvas.height);
-    result = canvas.toDataURL("image/jpeg",Math.max(.72,.92-attempt*.025));
-    if(result.length <= 950000) return result;
-    scale *= .88;
+  canvas.width = rawImage.width;
+  canvas.height = rawImage.height;
+  const context = canvas.getContext("2d",{willReadFrequently:false});
+  if(!context) throw new Error("تعذر إنشاء مساحة إخراج الصورة.");
+
+  const channels = rawImage.channels || 3;
+  const pixels = new Uint8ClampedArray(rawImage.width * rawImage.height * 4);
+  for(let src=0,dst=0;src<rawImage.data.length;src+=channels,dst+=4) {
+    pixels[dst] = rawImage.data[src];
+    pixels[dst+1] = rawImage.data[src+1] ?? rawImage.data[src];
+    pixels[dst+2] = rawImage.data[src+2] ?? rawImage.data[src];
+    pixels[dst+3] = channels === 4 ? rawImage.data[src+3] : 255;
   }
-  throw new Error("الصورة كبيرة جداً بعد ضغطها. جرّب صورة أصغر.");
+  context.putImageData(new ImageData(pixels,rawImage.width,rawImage.height),0,0);
+  return await new Promise((resolve,reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("تعذر تجهيز ملف الصورة الناتجة.")),"image/png");
+  });
 }
 
-async function requestEnhancement(imageData) {
-  const response = await fetch(ENHANCE_API_URL + "/enhance",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({imageData,desiredIncrease:enhanceScale})
-  });
-  const data = await response.json().catch(() => ({}));
-  if(!response.ok) throw new Error(data.error || "تعذرت معالجة الصورة ("+response.status+").");
-  return data;
-}
-async function pollEnhancement(predictionId,originalUrl) {
-  const response = await fetch(ENHANCE_API_URL + "/enhance?id=" + encodeURIComponent(predictionId));
-  const data = await response.json().catch(() => ({}));
-  if(!response.ok) throw new Error(data.error || "تعذر جلب نتيجة المعالجة.");
-  if(data.status === "succeeded") {
-    const resultUrl = ENHANCE_API_URL + "/enhance-image?id=" + encodeURIComponent(predictionId);
-    $("enhance-before").src = originalUrl;
-    $("enhance-after").src = resultUrl;
-    $("enhance-download").href = resultUrl;
-    enhanceResult.hidden = false;
-    setEnhanceStatus("اكتمل تحسين الصورة بنجاح. الأصلية ما زالت محفوظة.");
-    enhanceStart.disabled = false;
-    return;
-  }
-  if(data.status === "failed" || data.status === "canceled") {
-    throw new Error(data.error || "لم تكتمل معالجة الصورة.");
-  }
-  setEnhanceStatus("جارٍ تحسين الصورة... قد تستغرق المعالجة بعض الوقت.");
-  enhancePollTimer = setTimeout(() => {
-    pollEnhancement(predictionId,originalUrl).catch(error => {
-      setEnhanceStatus("فشلت المعالجة: " + error.message);
-      enhanceStart.disabled = false;
-    });
-  },2500);
-}
 enhanceStart.addEventListener("click",async() => {
   if(!enhanceSourceFile) {
     setEnhanceStatus("اختار صورة أولاً.");
     return;
   }
-  if(!ENHANCE_API_URL.startsWith("https://") || ENHANCE_API_URL.includes("YOUR-IMAGE-WORKER")) {
-    setEnhanceStatus("الخدمة تحتاج إعداد Worker وربط عنوانه قبل تفعيل المعالجة.");
-    return;
-  }
   enhanceStart.disabled = true;
   enhanceResult.hidden = true;
   try {
-    setEnhanceStatus("جارٍ تجهيز الصورة بأعلى جودة ممكنة...");
-    const imageData = await makeEnhanceDataUrl(enhanceSourceFile);
-    setEnhanceStatus("جارٍ إرسال الصورة للمعالجة...");
-    const data = await requestEnhancement(imageData);
-    if(data.status === "succeeded" && data.id) {
-      const resultUrl = ENHANCE_API_URL + "/enhance-image?id=" + encodeURIComponent(data.id);
-      $("enhance-before").src = enhanceSourceUrl;
-      $("enhance-after").src = resultUrl;
-      $("enhance-download").href = resultUrl;
-      enhanceResult.hidden = false;
-      setEnhanceStatus("اكتمل تحسين الصورة بنجاح.");
-      enhanceStart.disabled = false;
-    } else if(data.id) {
-      setEnhanceStatus("بدأت المعالجة. ننتظر النتيجة...");
-      await pollEnhancement(data.id,enhanceSourceUrl);
-    } else {
-      throw new Error("الخدمة لم ترجع نتيجة مفهومة.");
-    }
+    setEnhanceStatus("جارٍ تشغيل نموذج التحسين على جهازك. قد يستغرق هذا وقتاً...");
+    const upscaler = await getEnhancePipeline(enhanceScale);
+    setEnhanceStatus("جارٍ تحسين الصورة محلياً. لا تغادر الصفحة...");
+    const output = await upscaler(enhanceSourceUrl);
+    const resultImage = Array.isArray(output) ? output[0] : output;
+    const resultBlob = await rawImageToBlob(resultImage);
+    if(enhanceResultUrl) URL.revokeObjectURL(enhanceResultUrl);
+    enhanceResultUrl = URL.createObjectURL(resultBlob);
+    $("enhance-before").src = enhanceSourceUrl;
+    $("enhance-after").src = enhanceResultUrl;
+    $("enhance-download").href = enhanceResultUrl;
+    $("enhance-download").download = "your-second-eye-enhanced.png";
+    enhanceResult.hidden = false;
+    setEnhanceStatus("اكتمل التحسين على جهازك. الصورة الأصلية لم تتغير.");
   } catch(error) {
-    setEnhanceStatus("فشلت المعالجة: " + error.message);
+    console.error("Image enhancement failed:",error);
+    setEnhanceStatus("تعذّر التحسين على هذا الجهاز أو المتصفح: " + (error.message || "خطأ غير معروف") + ". جرّب صورة أصغر أو متصفحاً أحدث.");
+  } finally {
     enhanceStart.disabled = false;
   }
 });
-
-
 
 
 /* نافذة إضافة الذكرى */
