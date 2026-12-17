@@ -1,0 +1,48 @@
+{
+    "per_channel": true,
+    "reduce_range": true,
+    "per_model_config": {
+        "model": {
+            "op_types": [
+                "MatMul",
+                "Gather",
+                "Equal",
+                "Not",
+                "Slice",
+                "Conv",
+                "Pad",
+                "Softmax",
+                "Exp",
+                "Reshape",
+                "Relu",
+                "Clip",
+                "Cast",
+                "Div",
+                "Where",
+                "Add",
+                "Sqrt",
+                "Sigmoid",
+                "Abs",
+                "Expand",
+                "Constant",
+                "Pow",
+                "Erf",
+                "ScatterND",
+                "Concat",
+                "Sub",
+                "Mul",
+                "ReduceSum",
+                "LeakyRelu",
+                "ReduceMean",
+                "Shape",
+                "ConstantOfShape",
+                "Transpose",
+                "DepthToSpace",
+                "Range",
+                "Unsqueeze",
+                "Mod"
+            ],
+            "weight_type": "QUInt8"
+        }
+    }
+}
