@@ -1240,7 +1240,14 @@ async function getEnhancePipeline(scale,device) {
 
   const loading = (async() => {
     setEnhanceStatus("جارٍ تحميل أدوات التحسين لأول مرة...");
-    const { pipeline } = await import(TRANSFORMERS_MODULE_URL);
+    const { pipeline, env } = await import(TRANSFORMERS_MODULE_URL);
+    // Explicitly pin the ONNX Runtime Web files and use a single WASM thread
+    // to avoid browser cross-origin-isolation/thread-pool initialization issues.
+    env.backends.onnx.wasm.numThreads = 1;
+    env.backends.onnx.wasm.wasmPaths = {
+      mjs: "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+      wasm: "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+    };
     const options = {device};
     if(scale === 2) options.dtype = device === "webgpu" ? "fp16" : "q4";
     else if(device === "webgpu") options.dtype = "fp16";
@@ -1276,8 +1283,19 @@ async function runEnhanceModel(scale,imageUrl) {
   } catch(wasmError) {
     console.error("WASM image enhancement failed.",wasmError);
     const describe = error => {
-      if(!error) return "غير متاح";
-      return [error.name,error.message || String(error)].filter(Boolean).join(": ");
+      if(error === null || error === undefined) return "غير متاح";
+      if(typeof error !== "object") return String(error);
+      const parts = [];
+      if(error.name) parts.push(String(error.name));
+      if(error.message !== undefined) parts.push(String(error.message));
+      if(error.code !== undefined) parts.push("code=" + String(error.code));
+      if(parts.length === 0) {
+        try {
+          const serialized = JSON.stringify(error);
+          if(serialized && serialized !== "{}") parts.push(serialized);
+        } catch {}
+      }
+      return parts.length ? [...new Set(parts)].join(": ") : String(error);
     };
     throw new Error(
       (webgpuFailure ? "فشل WebGPU: " + describe(webgpuFailure) + " | " : "") +
