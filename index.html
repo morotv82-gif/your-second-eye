@@ -533,6 +533,13 @@ footer{
 .comparison-actions{display:flex;gap:8px;margin-top:10px}
 .comparison-actions button{flex:1;margin-top:0;padding:10px 8px;font-size:11px}
 .comparison-device-name{margin-top:10px!important}
+.device-autocomplete{position:relative;min-width:0}
+.device-suggestions{position:absolute;z-index:15;top:calc(100% + 4px);right:0;left:0;max-height:260px;overflow:auto;border:1px solid #52658a;border-radius:13px;background:#111c30;box-shadow:0 12px 30px #0008;padding:5px}
+.device-suggestions[hidden]{display:none}
+.device-suggestion{display:block;width:100%;padding:10px;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:right;font-size:12px;line-height:1.6;margin:0}
+.device-suggestion:active,.device-suggestion.active{background:#7188ff25}
+.device-suggestion small{display:block;color:var(--muted);font-size:10px}
+.device-suggestion-empty{padding:10px;color:var(--muted);font-size:11px;line-height:1.7}
 .comparison-result{display:none;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;padding:13px;border:1px solid #3a4a68;border-radius:13px;background:#111c30;color:#e2e9f8;font-size:12px;line-height:2}
 .mode-hidden{display:none!important}
 @media(max-width:360px){.comparison-grid{grid-template-columns:1fr}}
@@ -789,8 +796,14 @@ footer{
         <span class="comparison-name">لم يتم اختيار صورة</span>
       </div>
       </div>
-      <input class="comparison-device-name" data-device-name="first" placeholder="اسم أو موديل الموبايل الأول (اختياري)" aria-label="اسم الموبايل الأول">
-      <input class="comparison-device-name" data-device-name="second" placeholder="اسم أو موديل الموبايل الثاني (اختياري)" aria-label="اسم الموبايل الثاني">
+      <div class="device-autocomplete">
+        <input class="comparison-device-name" data-device-name="first" placeholder="اكتب اسم الجهاز الأول مثل POCO..." aria-label="اسم الموبايل الأول" autocomplete="off" aria-autocomplete="list" aria-expanded="false">
+        <div class="device-suggestions" data-device-suggestions="first" role="listbox" hidden></div>
+      </div>
+      <div class="device-autocomplete">
+        <input class="comparison-device-name" data-device-name="second" placeholder="اكتب اسم الجهاز الثاني مثل Samsung..." aria-label="اسم الموبايل الثاني" autocomplete="off" aria-autocomplete="list" aria-expanded="false">
+        <div class="device-suggestions" data-device-suggestions="second" role="listbox" hidden></div>
+      </div>
       <div class="comparison-actions">
         <button class="secondary-btn" data-compare-swap="devices" type="button">⇄ تبديل الجهازين</button>
         <button class="secondary-btn" data-compare-clear="devices" type="button">مسح</button>
@@ -1485,6 +1498,155 @@ async function makeComparisonImage(kind){
   ctx.drawImage(second,gap*2+widthA,header,widthB,heightB);
   return output.toDataURL("image/jpeg",0.86).split(",")[1];
 }
+
+/* فهرس الأجهزة: قاعدة بيانات مفتوحة تضم موديلات ونسخاً متعددة */
+const DEVICE_CATALOG_URL="https://gettechapi.github.io/TechAPI/v1/smartphones/search.json";
+let deviceCatalog=null;
+let deviceCatalogPromise=null;
+
+function normalizeDeviceText(value){
+  return String(value||"").normalize("NFKD").toLowerCase()
+    .replace(/[ـًٌٍَُِّْ]/g,"")
+    .replace(/[^a-z0-9\u0600-\u06ff]+/g," ")
+    .trim();
+}
+
+function unpackDeviceCatalog(payload){
+  if(Array.isArray(payload)) return payload;
+  if(!payload || typeof payload!=="object") return [];
+  if(Array.isArray(payload.rows)) return payload.rows;
+  if(Array.isArray(payload.records)) return payload.records;
+  if(Array.isArray(payload.data)) return payload.data;
+  const fields=Array.isArray(payload.fields)?payload.fields:[];
+  if(fields.length){
+    const columns={};
+    fields.forEach((field,index)=>{
+      const key=String(field);
+      if(Array.isArray(payload[key])) columns[key]=payload[key];
+      else if(Array.isArray(payload.columns?.[key])) columns[key]=payload.columns[key];
+    });
+    const lengths=Object.values(columns).map(column=>column.length);
+    const count=lengths.length?Math.min(...lengths):0;
+    if(count) return Array.from({length:count},(_,index)=>{
+      const row={};
+      Object.entries(columns).forEach(([key,column])=>row[key]=column[index]);
+      return row;
+    });
+  }
+  return [];
+}
+
+async function loadDeviceCatalog(){
+  if(deviceCatalog) return deviceCatalog;
+  if(deviceCatalogPromise) return deviceCatalogPromise;
+  deviceCatalogPromise=(async()=>{
+    try{
+      const response=await fetch(DEVICE_CATALOG_URL,{cache:"force-cache"});
+      if(!response.ok) throw new Error("HTTP "+response.status);
+      const payload=await response.json();
+      deviceCatalog=unpackDeviceCatalog(payload);
+      if(!deviceCatalog.length) throw new Error("صيغة قاعدة البيانات غير متوقعة");
+      return deviceCatalog;
+    }catch(error){
+      deviceCatalogPromise=null;
+      throw error;
+    }
+  })();
+  return deviceCatalogPromise;
+}
+
+function getDeviceFields(item){
+  if(Array.isArray(item)){
+    return {name:String(item[1]||item[0]||""),brand:String(item[2]||""),year:String(item[3]||""),extra:""};
+  }
+  const name=item.name||item.model||item.model_name||item.title||item.slug||"";
+  const brand=item.brand||item.manufacturer||item.make||"";
+  const year=item.year||item.release_year||"";
+  const variant=[item.ram,item.storage,item.variant,item.edition].filter(Boolean).join(" ");
+  return {name:String(name),brand:String(brand),year:String(year),extra:String(variant)};
+}
+
+function hideDeviceSuggestions(input){
+  const box=document.querySelector('[data-device-suggestions="'+input.dataset.deviceName+'"]');
+  if(box){box.hidden=true;box.replaceChildren();}
+  input.setAttribute("aria-expanded","false");
+}
+
+function showDeviceSuggestions(input,items,message){
+  const box=document.querySelector('[data-device-suggestions="'+input.dataset.deviceName+'"]');
+  if(!box) return;
+  box.replaceChildren();
+  if(message){
+    const empty=document.createElement("div");
+    empty.className="device-suggestion-empty";
+    empty.textContent=message;
+    box.append(empty);
+  }else{
+    items.forEach(item=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="device-suggestion";
+      button.setAttribute("role","option");
+      const title=document.createElement("span");
+      title.textContent=[item.brand,item.name].filter(Boolean).join(" ");
+      const details=document.createElement("small");
+      details.textContent=[item.year,item.extra].filter(Boolean).join(" · ")||"موديل جهاز";
+      button.append(title,details);
+      button.addEventListener("mousedown",event=>event.preventDefault());
+      button.addEventListener("click",()=>{
+        input.value=[item.brand,item.name].filter(Boolean).join(" ").trim();
+        hideDeviceSuggestions(input);
+        input.focus();
+      });
+      box.append(button);
+    });
+  }
+  box.hidden=false;
+  input.setAttribute("aria-expanded","true");
+}
+
+async function updateDeviceSuggestions(input){
+  const query=normalizeDeviceText(input.value);
+  if(query.length<2){hideDeviceSuggestions(input);return;}
+  showDeviceSuggestions(input,[],"جارٍ تحميل قائمة الأجهزة...");
+  try{
+    const rows=await loadDeviceCatalog();
+    if(normalizeDeviceText(input.value)!==query) return;
+    const matches=[];
+    const seen=new Set();
+    for(const row of rows){
+      const item=getDeviceFields(row);
+      if(!item.name) continue;
+      const searchable=normalizeDeviceText(item.brand+" "+item.name+" "+item.extra);
+      const tokens=searchable.split(" ");
+      if(!tokens.some(token=>token.startsWith(query))) continue;
+      const key=normalizeDeviceText(item.brand+" "+item.name+" "+item.year+" "+item.extra);
+      if(seen.has(key)) continue;
+      seen.add(key);
+      matches.push(item);
+      if(matches.length>=18) break;
+    }
+    showDeviceSuggestions(input,matches,matches.length?"":"ما لكيت موديلات تبدي بهالحروف. جرّب تكتب جزءاً أطول أو الاسم بالإنكليزي.");
+  }catch(error){
+    showDeviceSuggestions(input,[],"تعذّر تحميل فهرس الأجهزة حالياً. تگدر تكتب اسم الموديل يدوياً وتكمل المقارنة.");
+  }
+}
+
+document.querySelectorAll(".comparison-device-name").forEach(input=>{
+  input.addEventListener("input",()=>updateDeviceSuggestions(input));
+  input.addEventListener("focus",()=>{
+    if(input.value.trim().length>=2) updateDeviceSuggestions(input);
+  });
+  input.addEventListener("keydown",event=>{
+    const box=document.querySelector('[data-device-suggestions="'+input.dataset.deviceName+'"]');
+    if(event.key==="Escape") hideDeviceSuggestions(input);
+    if(event.key==="ArrowDown" && box && !box.hidden){
+      event.preventDefault();
+      box.querySelector("button")?.focus();
+    }
+  });
+  input.addEventListener("blur",()=>setTimeout(()=>hideDeviceSuggestions(input),160));
+});
 
 document.querySelectorAll("[data-compare-run]").forEach(button=>{
   button.addEventListener("click",async()=>{
