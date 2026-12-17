@@ -1234,24 +1234,18 @@ document.querySelectorAll("[data-enhance-scale]").forEach(button => {
   });
 });
 
-async function getEnhancePipeline(scale) {
+async function getEnhancePipeline(scale,device) {
   const model = ENHANCE_MODELS[scale] || ENHANCE_MODELS[2];
-  const key = scale + ":" + model;
+  const key = scale + ":" + model + ":" + device;
   if(enhancePipelines.has(key)) return enhancePipelines.get(key);
 
   const loading = (async() => {
     setEnhanceStatus("جارٍ تحميل أدوات التحسين لأول مرة...");
     const { pipeline } = await import(TRANSFORMERS_MODULE_URL);
-    if(navigator.gpu) {
-      try {
-        setEnhanceStatus("جارٍ تجهيز المعالجة المسرّعة على جهازك...");
-        return await pipeline("image-to-image",model,{device:"webgpu"});
-      } catch(webgpuError) {
-        console.warn("WebGPU unavailable for image enhancement; using WASM.",webgpuError);
-      }
-    }
-    setEnhanceStatus("جارٍ تجهيز المعالجة على المعالج...");
-    return await pipeline("image-to-image",model,{device:"wasm"});
+    const options = {device};
+    if(scale === 2) options.dtype = device === "webgpu" ? "fp16" : "q4";
+    else if(device === "webgpu") options.dtype = "fp16";
+    return await pipeline("image-to-image",model,options);
   })();
 
   enhancePipelines.set(key,loading);
@@ -1261,6 +1255,22 @@ async function getEnhancePipeline(scale) {
     enhancePipelines.delete(key);
     throw error;
   }
+}
+
+async function runEnhanceModel(scale,imageUrl) {
+  if(navigator.gpu) {
+    try {
+      setEnhanceStatus("جارٍ تشغيل التحسين باستخدام معالج الرسوميات...");
+      const gpuPipeline = await getEnhancePipeline(scale,"webgpu");
+      return await gpuPipeline(imageUrl);
+    } catch(webgpuError) {
+      console.warn("WebGPU inference failed; retrying with WASM.",webgpuError);
+      enhancePipelines.delete(scale + ":" + ENHANCE_MODELS[scale] + ":webgpu");
+    }
+  }
+  setEnhanceStatus("جارٍ تشغيل التحسين على المعالج. قد يستغرق وقتاً أطول...");
+  const cpuPipeline = await getEnhancePipeline(scale,"wasm");
+  return await cpuPipeline(imageUrl);
 }
 
 async function rawImageToBlob(rawImage) {
@@ -1296,9 +1306,8 @@ enhanceStart.addEventListener("click",async() => {
   enhanceResult.hidden = true;
   try {
     setEnhanceStatus("جارٍ تشغيل نموذج التحسين على جهازك. قد يستغرق هذا وقتاً...");
-    const upscaler = await getEnhancePipeline(enhanceScale);
     setEnhanceStatus("جارٍ تحسين الصورة محلياً. لا تغادر الصفحة...");
-    const output = await upscaler(enhanceSourceUrl);
+    const output = await runEnhanceModel(enhanceScale,enhanceSourceUrl);
     const resultImage = Array.isArray(output) ? output[0] : output;
     const resultBlob = await rawImageToBlob(resultImage);
     if(enhanceResultUrl) URL.revokeObjectURL(enhanceResultUrl);
