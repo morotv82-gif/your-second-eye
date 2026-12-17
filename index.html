@@ -1270,6 +1270,9 @@ async function getEnhancePipeline(scale,device) {
     try {
       const {env} = imported;
       env.backends.onnx.wasm.numThreads = 1;
+      // Load the HD 2x model from this GitHub Pages site before trying the remote Hub.
+      env.allowLocalModels = true;
+      env.localModelPath = new URL("./models/", document.baseURI).href;
       env.backends.onnx.wasm.wasmPaths = {
         mjs: "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
         wasm: "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
@@ -1279,9 +1282,8 @@ async function getEnhancePipeline(scale,device) {
     }
 
     const options = {device};
-    // Diagnostic test: use the model card's documented fp32 weights on both
-    // execution providers to rule out fp16/q4 quantized-weight loading issues.
-    if(scale === 2) options.dtype = "fp32";
+    // The local HD 2x model bundle contains model_q4.onnx.
+    if(scale === 2) options.dtype = "q4";
     else if(device === "webgpu") options.dtype = "fp16";
     options.progress_callback = info => {
       if(!info) return;
