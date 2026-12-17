@@ -1257,19 +1257,33 @@ async function getEnhancePipeline(scale,device) {
 }
 
 async function runEnhanceModel(scale,imageUrl) {
+  let webgpuFailure = null;
   if(navigator.gpu) {
     try {
       setEnhanceStatus("جارٍ تشغيل التحسين باستخدام معالج الرسوميات...");
       const gpuPipeline = await getEnhancePipeline(scale,"webgpu");
       return await gpuPipeline(imageUrl);
     } catch(webgpuError) {
+      webgpuFailure = webgpuError;
       console.warn("WebGPU inference failed; retrying with WASM.",webgpuError);
       enhancePipelines.delete(scale + ":" + ENHANCE_MODELS[scale] + ":webgpu");
     }
   }
-  setEnhanceStatus("جارٍ تشغيل التحسين على المعالج. قد يستغرق وقتاً أطول...");
-  const cpuPipeline = await getEnhancePipeline(scale,"wasm");
-  return await cpuPipeline(imageUrl);
+  try {
+    setEnhanceStatus("جارٍ تشغيل التحسين على المعالج. قد يستغرق وقتاً أطول...");
+    const cpuPipeline = await getEnhancePipeline(scale,"wasm");
+    return await cpuPipeline(imageUrl);
+  } catch(wasmError) {
+    console.error("WASM image enhancement failed.",wasmError);
+    const describe = error => {
+      if(!error) return "غير متاح";
+      return [error.name,error.message || String(error)].filter(Boolean).join(": ");
+    };
+    throw new Error(
+      (webgpuFailure ? "فشل WebGPU: " + describe(webgpuFailure) + " | " : "") +
+      "فشل WASM: " + describe(wasmError)
+    );
+  }
 }
 
 async function rawImageToBlob(rawImage) {
@@ -1319,7 +1333,8 @@ enhanceStart.addEventListener("click",async() => {
     setEnhanceStatus("اكتمل التحسين على جهازك. الصورة الأصلية لم تتغير.");
   } catch(error) {
     console.error("Image enhancement failed:",error);
-    setEnhanceStatus("تعذّر التحسين على هذا الجهاز أو المتصفح: " + (error.message || "خطأ غير معروف") + ". جرّب صورة أصغر أو متصفحاً أحدث.");
+    const detail = error && error.message ? error.message : String(error || "خطأ غير معروف");
+    setEnhanceStatus("فشل التحسين — تفاصيل الخطأ: " + detail);
   } finally {
     enhanceStart.disabled = false;
   }
