@@ -1624,7 +1624,6 @@ async function updateDeviceSuggestions(input){
       if(seen.has(key)) continue;
       seen.add(key);
       matches.push(item);
-      if(matches.length>=18) break;
     }
     showDeviceSuggestions(input,matches,matches.length?"":"ما لكيت موديلات تبدي بهالحروف. جرّب تكتب جزءاً أطول أو الاسم بالإنكليزي.");
   }catch(error){
