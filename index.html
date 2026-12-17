@@ -1279,7 +1279,9 @@ async function getEnhancePipeline(scale,device) {
     }
 
     const options = {device};
-    if(scale === 2) options.dtype = device === "webgpu" ? "fp16" : "q4";
+    // Diagnostic test: use the model card's documented fp32 weights on both
+    // execution providers to rule out fp16/q4 quantized-weight loading issues.
+    if(scale === 2) options.dtype = "fp32";
     else if(device === "webgpu") options.dtype = "fp16";
     options.progress_callback = info => {
       if(!info) return;
