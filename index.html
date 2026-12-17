@@ -534,6 +534,7 @@ footer{
 .comparison-actions button{flex:1;margin-top:0;padding:10px 8px;font-size:11px}
 .comparison-device-name{margin-top:10px!important}
 .comparison-result{display:none;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;padding:13px;border:1px solid #3a4a68;border-radius:13px;background:#111c30;color:#e2e9f8;font-size:12px;line-height:2}
+.mode-hidden{display:none!important}
 @media(max-width:360px){.comparison-grid{grid-template-columns:1fr}}
 
 @media(min-width:560px){
@@ -633,10 +634,20 @@ footer{
   </div>
 
   <div class="home-grid">
-    <button class="home-card" data-go="analysis">
+    <button class="home-card" data-go="analysis" data-analysis-mode="capture">
       <span class="ico">📷</span>
-      <strong>تحليل صورة</strong>
-      <small>التقط صورة واسأل عنها.</small>
+      <strong>التقاط صورة وتحليلها</strong>
+      <small>شغّل الكاميرا أو ارفع صورة واسأل عنها.</small>
+    </button>
+    <button class="home-card" data-go="analysis" data-analysis-mode="devices">
+      <span class="ico">📱</span>
+      <strong>مقارنة الأجهزة</strong>
+      <small>قارن جهازين من الصور والمعلومات المتاحة.</small>
+    </button>
+    <button class="home-card" data-go="analysis" data-analysis-mode="images">
+      <span class="ico">🖼️</span>
+      <strong>اكتشاف الاختلافات</strong>
+      <small>ارفع صورتين واكتشف شنو المتغير بينهن.</small>
     </button>
     <button class="home-card" data-go="memory">
       <span class="ico">🧠</span>
@@ -1009,6 +1020,52 @@ document.querySelectorAll(".app-nav [data-view]").forEach(button => {
 document.querySelectorAll("[data-go]").forEach(button => {
   button.addEventListener("click",() => showView(button.dataset.go));
 });
+
+/* اختيار وضع العمل داخل صفحة التحليل */
+const analysisModeElements = [
+  camera,
+  canvas,
+  capture,
+  document.querySelector(".camera-controls"),
+  status,
+  document.querySelector(".analysis-input"),
+  analyze,
+  result,
+  saveAnalysis
+];
+
+function setAnalysisMode(mode) {
+  const selected = ["capture","devices","images"].includes(mode)
+    ? mode : "capture";
+
+  analysisModeElements.forEach(element => {
+    if(element) element.classList.toggle("mode-hidden",selected !== "capture");
+  });
+
+  const comparisonPanel = document.querySelector(".comparison-panel");
+  if(comparisonPanel) {
+    comparisonPanel.classList.toggle("mode-hidden",selected === "capture");
+  }
+
+  document.querySelectorAll(".comparison-mode").forEach(section => {
+    section.classList.toggle(
+      "mode-hidden",
+      section.dataset.compareMode !== selected
+    );
+  });
+
+  if(selected !== "capture") stopCamera();
+}
+
+document.querySelectorAll("[data-analysis-mode]").forEach(button => {
+  button.addEventListener("click",() => {
+    showView("analysis");
+    setAnalysisMode(button.dataset.analysisMode);
+  });
+});
+
+setAnalysisMode("capture");
+
 
 /* نافذة إضافة الذكرى */
 function openAddModal() {
