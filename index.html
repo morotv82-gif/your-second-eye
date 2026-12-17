@@ -609,6 +609,32 @@ footer{
   font-size: 22px;
   cursor: pointer;
 }
+/* تحسين الصور */
+.enhance-upload{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;min-height:190px;padding:22px;text-align:center;
+  border:1.5px dashed #52658c;border-radius:18px;
+  background:linear-gradient(145deg,#17243a,#111b2e);cursor:pointer;
+}
+.enhance-upload strong{font-size:14px}
+.enhance-upload small{color:var(--muted);font-size:11px}
+.enhance-upload-icon{font-size:34px}
+.enhance-preview-wrap{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+.enhance-preview-wrap img{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:14px;background:#070c17}
+.enhance-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.enhance-choice{
+  border:1px solid var(--border);border-radius:14px;padding:13px 10px;
+  background:#131e32;color:var(--text);text-align:center;font-size:13px
+}
+.enhance-choice.active{border-color:var(--primary);background:#25345a;box-shadow:0 0 0 2px #7188ff22}
+.enhance-choice small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.enhance-result-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.enhance-result-grid figure{margin:0;padding:9px;border:1px solid var(--border);border-radius:14px;background:#101a2c}
+.enhance-result-grid figcaption{font-size:11px;color:var(--muted);margin-bottom:8px}
+.enhance-result-grid img{width:100%;max-height:420px;object-fit:contain;border-radius:9px;background:#060b15}
+.enhance-note{font-size:11px;line-height:1.8;color:var(--muted)}
+.enhance-status{font-size:12px;line-height:1.8;color:var(--muted);margin-top:12px}
+
 </style>
 </head>
 
@@ -656,6 +682,11 @@ footer{
       <strong>اكتشاف الاختلافات</strong>
       <small>ارفع صورتين واكتشف شنو المتغير بينهن.</small>
     </button>
+    <button class="home-card" data-go="enhance">
+      <span class="ico">✨</span>
+      <strong>تحسين الصور</strong>
+      <small>ارفع جودة الصورة ووضوحها مع الحفاظ على تفاصيلها.</small>
+    </button>
     <button class="home-card" data-go="memory">
       <span class="ico">🧠</span>
       <strong>مكتبة الذاكرة</strong>
@@ -693,6 +724,55 @@ footer{
     <p class="muted">ذكرياتك محفوظة محلياً على جهازك داخل المتصفح. احتفظ بنسخة احتياطية بشكل دوري حتى لا تفقدها عند تغيير الجهاز أو بيانات المتصفح.</p>
   </div>
 </section>
+
+<!-- تحسين الصور -->
+<section id="view-enhance" class="app-view" hidden>
+  <div class="page-heading">
+    <h2>تحسين الصور ✨</h2>
+    <p>حسّن وضوح الصورة وجودتها مع الحفاظ على محتواها الأصلي.</p>
+  </div>
+
+  <div class="panel">
+    <h3>1. اختار الصورة</h3>
+    <label class="enhance-upload" for="enhance-file">
+      <span class="enhance-upload-icon">＋</span>
+      <strong>اضغط لاختيار صورة</strong>
+      <small>JPG أو PNG أو WEBP — الحد الأعلى 12MB</small>
+    </label>
+    <input id="enhance-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <div id="enhance-original-wrap" class="enhance-preview-wrap" hidden>
+      <img id="enhance-original" alt="الصورة الأصلية">
+      <button id="enhance-remove" type="button" class="secondary-btn">تغيير الصورة</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>2. مستوى التحسين</h3>
+    <p class="muted">زيادة الدقة مع الحفاظ على محتوى الصورة، من دون إعادة رسم التفاصيل.</p>
+    <div class="enhance-choice-grid" role="group" aria-label="مستوى التحسين">
+      <button type="button" class="enhance-choice active" data-enhance-scale="2" aria-pressed="true">
+        HD — 2× <small>مناسب لمعظم الصور</small>
+      </button>
+      <button type="button" class="enhance-choice" data-enhance-scale="4" aria-pressed="false">
+        4× <small>تكبير أعلى وتفاصيل أكبر</small>
+      </button>
+    </div>
+    <p class="enhance-note">المعالجة تتم داخل متصفحك على جهازك. أول مرة قد تحتاج تنزيل ملفات النموذج، وبعدها يمكن للمتصفح الاحتفاظ بها مؤقتاً.</p>
+    <button id="enhance-start" type="button" class="primary-btn">✨ ابدأ تحسين الصورة</button>
+    <p id="enhance-status" class="enhance-status" role="status" aria-live="polite">اختار صورة حتى نبدأ.</p>
+  </div>
+
+  <div id="enhance-result" class="panel" hidden>
+    <h3>3. النتيجة</h3>
+    <div class="enhance-result-grid">
+      <figure><figcaption>الصورة الأصلية</figcaption><img id="enhance-before" alt="الصورة قبل التحسين"></figure>
+      <figure><figcaption>الصورة المحسّنة</figcaption><img id="enhance-after" alt="الصورة بعد التحسين"></figure>
+    </div>
+    <a id="enhance-download" class="primary-btn" href="#" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none">فتح الصورة المحسّنة وحفظها</a>
+  </div>
+  <p class="enhance-note">تبقى الصورة الأصلية كما هي على جهازك. تُرسل نسخة للمعالجة فقط بعد ضغطك على زر البدء.</p>
+</section>
+
 
 <!-- التحليل -->
 <section id="view-analysis" class="app-view" hidden>
@@ -1009,7 +1089,7 @@ const addModal = $("add-memory-modal");
 
 /* التنقل بين الواجهات */
 function showView(name) {
-  const allowed = ["home","analysis","memory","settings"].includes(name)
+  const allowed = ["home","analysis","memory","settings","enhance"].includes(name)
     ? name : "home";
 
   document.querySelectorAll(".app-view").forEach(view => {
@@ -1079,6 +1159,172 @@ document.querySelectorAll("[data-analysis-mode]").forEach(button => {
 });
 
 setAnalysisMode("capture");
+
+
+/* تحسين الصور — معالجة محلية داخل المتصفح دون رفع الصور إلى خادم */
+const enhanceFile = $("enhance-file");
+const enhanceOriginal = $("enhance-original");
+const enhanceOriginalWrap = $("enhance-original-wrap");
+const enhanceStart = $("enhance-start");
+const enhanceStatus = $("enhance-status");
+const enhanceResult = $("enhance-result");
+let enhanceSourceFile = null;
+let enhanceSourceUrl = "";
+let enhanceScale = 2;
+let enhanceResultUrl = "";
+const enhancePipelines = new Map();
+const TRANSFORMERS_MODULE_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+const ENHANCE_MODELS = {
+  2: "Xenova/swin2SR-classical-sr-x2-64",
+  4: "thisismert/real-esrgan-onnx"
+};
+
+function setEnhanceStatus(message) {
+  enhanceStatus.textContent = message;
+}
+function clearEnhanceImage() {
+  if(enhanceSourceUrl) URL.revokeObjectURL(enhanceSourceUrl);
+  if(enhanceResultUrl) URL.revokeObjectURL(enhanceResultUrl);
+  enhanceSourceUrl = "";
+  enhanceResultUrl = "";
+  enhanceSourceFile = null;
+  enhanceFile.value = "";
+  enhanceOriginal.removeAttribute("src");
+  $("enhance-after").removeAttribute("src");
+  $("enhance-before").removeAttribute("src");
+  $("enhance-download").removeAttribute("href");
+  enhanceOriginalWrap.hidden = true;
+  enhanceResult.hidden = true;
+  setEnhanceStatus("اختار صورة حتى نبدأ.");
+  enhanceStart.disabled = false;
+}
+enhanceFile.addEventListener("change",() => {
+  const file = enhanceFile.files && enhanceFile.files[0];
+  if(!file) return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+    setEnhanceStatus("صيغة الصورة غير مدعومة. اختار JPG أو PNG أو WEBP.");
+    enhanceFile.value = "";
+    return;
+  }
+  if(file.size > 12 * 1024 * 1024) {
+    setEnhanceStatus("حجم الصورة أكبر من 12MB. اختار صورة أصغر.");
+    enhanceFile.value = "";
+    return;
+  }
+  if(enhanceSourceUrl) URL.revokeObjectURL(enhanceSourceUrl);
+  if(enhanceResultUrl) URL.revokeObjectURL(enhanceResultUrl);
+  enhanceResultUrl = "";
+  enhanceSourceFile = file;
+  enhanceSourceUrl = URL.createObjectURL(file);
+  enhanceOriginal.src = enhanceSourceUrl;
+  enhanceOriginalWrap.hidden = false;
+  enhanceResult.hidden = true;
+  setEnhanceStatus("الصورة جاهزة. اختار مستوى التحسين وابدأ.");
+});
+$("enhance-remove").addEventListener("click",clearEnhanceImage);
+document.querySelectorAll("[data-enhance-scale]").forEach(button => {
+  button.addEventListener("click",() => {
+    enhanceScale = Number(button.dataset.enhanceScale) === 4 ? 4 : 2;
+    document.querySelectorAll("[data-enhance-scale]").forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active",active);
+      item.setAttribute("aria-pressed",String(active));
+    });
+  });
+});
+
+async function getEnhancePipeline(scale,device) {
+  const model = ENHANCE_MODELS[scale] || ENHANCE_MODELS[2];
+  const key = scale + ":" + model + ":" + device;
+  if(enhancePipelines.has(key)) return enhancePipelines.get(key);
+
+  const loading = (async() => {
+    setEnhanceStatus("جارٍ تحميل أدوات التحسين لأول مرة...");
+    const { pipeline } = await import(TRANSFORMERS_MODULE_URL);
+    const options = {device};
+    if(scale === 2) options.dtype = device === "webgpu" ? "fp16" : "q4";
+    else if(device === "webgpu") options.dtype = "fp16";
+    return await pipeline("image-to-image",model,options);
+  })();
+
+  enhancePipelines.set(key,loading);
+  try {
+    return await loading;
+  } catch(error) {
+    enhancePipelines.delete(key);
+    throw error;
+  }
+}
+
+async function runEnhanceModel(scale,imageUrl) {
+  if(navigator.gpu) {
+    try {
+      setEnhanceStatus("جارٍ تشغيل التحسين باستخدام معالج الرسوميات...");
+      const gpuPipeline = await getEnhancePipeline(scale,"webgpu");
+      return await gpuPipeline(imageUrl);
+    } catch(webgpuError) {
+      console.warn("WebGPU inference failed; retrying with WASM.",webgpuError);
+      enhancePipelines.delete(scale + ":" + ENHANCE_MODELS[scale] + ":webgpu");
+    }
+  }
+  setEnhanceStatus("جارٍ تشغيل التحسين على المعالج. قد يستغرق وقتاً أطول...");
+  const cpuPipeline = await getEnhancePipeline(scale,"wasm");
+  return await cpuPipeline(imageUrl);
+}
+
+async function rawImageToBlob(rawImage) {
+  if(!rawImage || !rawImage.data || !rawImage.width || !rawImage.height) {
+    throw new Error("النموذج لم يرجع صورة صالحة.");
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = rawImage.width;
+  canvas.height = rawImage.height;
+  const context = canvas.getContext("2d",{willReadFrequently:false});
+  if(!context) throw new Error("تعذر إنشاء مساحة إخراج الصورة.");
+
+  const channels = rawImage.channels || 3;
+  const pixels = new Uint8ClampedArray(rawImage.width * rawImage.height * 4);
+  for(let src=0,dst=0;src<rawImage.data.length;src+=channels,dst+=4) {
+    pixels[dst] = rawImage.data[src];
+    pixels[dst+1] = rawImage.data[src+1] ?? rawImage.data[src];
+    pixels[dst+2] = rawImage.data[src+2] ?? rawImage.data[src];
+    pixels[dst+3] = channels === 4 ? rawImage.data[src+3] : 255;
+  }
+  context.putImageData(new ImageData(pixels,rawImage.width,rawImage.height),0,0);
+  return await new Promise((resolve,reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("تعذر تجهيز ملف الصورة الناتجة.")),"image/png");
+  });
+}
+
+enhanceStart.addEventListener("click",async() => {
+  if(!enhanceSourceFile) {
+    setEnhanceStatus("اختار صورة أولاً.");
+    return;
+  }
+  enhanceStart.disabled = true;
+  enhanceResult.hidden = true;
+  try {
+    setEnhanceStatus("جارٍ تشغيل نموذج التحسين على جهازك. قد يستغرق هذا وقتاً...");
+    setEnhanceStatus("جارٍ تحسين الصورة محلياً. لا تغادر الصفحة...");
+    const output = await runEnhanceModel(enhanceScale,enhanceSourceUrl);
+    const resultImage = Array.isArray(output) ? output[0] : output;
+    const resultBlob = await rawImageToBlob(resultImage);
+    if(enhanceResultUrl) URL.revokeObjectURL(enhanceResultUrl);
+    enhanceResultUrl = URL.createObjectURL(resultBlob);
+    $("enhance-before").src = enhanceSourceUrl;
+    $("enhance-after").src = enhanceResultUrl;
+    $("enhance-download").href = enhanceResultUrl;
+    $("enhance-download").download = "your-second-eye-enhanced.png";
+    enhanceResult.hidden = false;
+    setEnhanceStatus("اكتمل التحسين على جهازك. الصورة الأصلية لم تتغير.");
+  } catch(error) {
+    console.error("Image enhancement failed:",error);
+    setEnhanceStatus("تعذّر التحسين على هذا الجهاز أو المتصفح: " + (error.message || "خطأ غير معروف") + ". جرّب صورة أصغر أو متصفحاً أحدث.");
+  } finally {
+    enhanceStart.disabled = false;
+  }
+});
+
 
 
 /* نافذة إضافة الذكرى */
