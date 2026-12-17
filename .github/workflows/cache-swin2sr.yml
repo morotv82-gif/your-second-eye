@@ -1,0 +1,63 @@
+name: Add local HD 2x model assets
+
+on:
+  push:
+    paths:
+      - ".github/workflows/cache-swin2sr.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  download-model:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download model and configuration files
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL_DIR="models/Xenova/swin2SR-classical-sr-x2-64"
+          mkdir -p "$MODEL_DIR/onnx"
+
+          BASE="https://huggingface.co/Xenova/swin2SR-classical-sr-x2-64/resolve/main"
+          curl --fail --location --retry 3 --retry-delay 2 "$BASE/config.json" -o "$MODEL_DIR/config.json"
+          curl --fail --location --retry 3 --retry-delay 2 "$BASE/preprocessor_config.json" -o "$MODEL_DIR/preprocessor_config.json"
+          curl --fail --location --retry 3 --retry-delay 2 "$BASE/quantize_config.json" -o "$MODEL_DIR/quantize_config.json"
+          curl --fail --location --retry 3 --retry-delay 2 "$BASE/onnx/model_q4.onnx" -o "$MODEL_DIR/onnx/model_q4.onnx"
+
+          cat > "$MODEL_DIR/README.md" <<'EOF'
+          # Swin2SR Classical SR x2 — local browser model
+
+          Model files are mirrored from https://huggingface.co/Xenova/swin2SR-classical-sr-x2-64
+          for local loading by Your Second Eye on GitHub Pages.
+
+          Selected ONNX weights: onnx/model_q4.onnx (Q4 quantized, approximately 23.2 MB).
+          Model license: Apache-2.0 (see the upstream model card).
+
+          The model runs in the user's browser. The source image is not uploaded for inference.
+          EOF
+
+          test -s "$MODEL_DIR/onnx/model_q4.onnx"
+          test -s "$MODEL_DIR/config.json"
+          test -s "$MODEL_DIR/preprocessor_config.json"
+          test -s "$MODEL_DIR/quantize_config.json"
+
+      - name: Commit model assets to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/Xenova/swin2SR-classical-sr-x2-64
+          if git diff --cached --quiet; then
+            echo "Model assets are already up to date."
+            exit 0
+          fi
+          git commit -m "Add local Swin2SR HD 2x model assets"
+          git push origin HEAD:main
