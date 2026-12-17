@@ -1239,19 +1239,65 @@ async function getEnhancePipeline(scale,device) {
   if(enhancePipelines.has(key)) return enhancePipelines.get(key);
 
   const loading = (async() => {
-    setEnhanceStatus("جارٍ تحميل أدوات التحسين لأول مرة...");
-    const { pipeline, env } = await import(TRANSFORMERS_MODULE_URL);
-    // Explicitly pin the ONNX Runtime Web files and use a single WASM thread
-    // to avoid browser cross-origin-isolation/thread-pool initialization issues.
-    env.backends.onnx.wasm.numThreads = 1;
-    env.backends.onnx.wasm.wasmPaths = {
-      mjs: "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
-      wasm: "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+    const describeStageError = error => {
+      if(error === null || error === undefined) return "غير متاح";
+      if(typeof error !== "object") return String(error);
+      const parts = [];
+      if(error.name) parts.push(String(error.name));
+      if(error.message !== undefined) parts.push(String(error.message));
+      if(error.code !== undefined) parts.push("code=" + String(error.code));
+      if(parts.length) return parts.join(": ");
+      try {
+        const serialized = JSON.stringify(error);
+        if(serialized && serialized !== "{}") return serialized;
+      } catch {}
+      return String(error);
     };
+
+    let imported;
+    setEnhanceStatus("فحص 1/3: جارٍ تحميل مكتبة التحسين...");
+    try {
+      imported = await import(TRANSFORMERS_MODULE_URL);
+    } catch(error) {
+      throw new Error("المرحلة 1/3 — تحميل مكتبة Transformers.js: " + describeStageError(error));
+    }
+
+    if(!imported || typeof imported.pipeline !== "function" || !imported.env) {
+      throw new Error("المرحلة 1/3 — المكتبة تحمّلت لكن واجهتها غير مكتملة (pipeline/env).");
+    }
+
+    setEnhanceStatus("فحص 2/3: جارٍ إعداد ONNX Runtime...");
+    try {
+      const {env} = imported;
+      env.backends.onnx.wasm.numThreads = 1;
+      env.backends.onnx.wasm.wasmPaths = {
+        mjs: "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+        wasm: "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm"
+      };
+    } catch(error) {
+      throw new Error("المرحلة 2/3 — إعداد ONNX Runtime: " + describeStageError(error));
+    }
+
     const options = {device};
     if(scale === 2) options.dtype = device === "webgpu" ? "fp16" : "q4";
     else if(device === "webgpu") options.dtype = "fp16";
-    return await pipeline("image-to-image",model,options);
+    options.progress_callback = info => {
+      if(!info) return;
+      if(info.status === "progress_total" && Number.isFinite(info.progress)) {
+        setEnhanceStatus("فحص 3/3: تحميل ملفات النموذج " + Math.round(info.progress) + "%...");
+      } else if(info.status === "download" || info.status === "initiate") {
+        setEnhanceStatus("فحص 3/3: جارٍ تحميل النموذج وتهيئة محرك التشغيل...");
+      } else if(info.status === "ready") {
+        setEnhanceStatus("اكتمل تحميل النموذج، جارٍ تجهيز المعالجة...");
+      }
+    };
+
+    setEnhanceStatus("فحص 3/3: جارٍ تحميل النموذج وتهيئة محرك التشغيل...");
+    try {
+      return await imported.pipeline("image-to-image",model,options);
+    } catch(error) {
+      throw new Error("المرحلة 3/3 — تحميل النموذج أو تهيئة محرك ONNX Runtime: " + describeStageError(error));
+    }
   })();
 
   enhancePipelines.set(key,loading);
