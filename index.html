@@ -1271,10 +1271,11 @@ async function pollEnhancement(predictionId,originalUrl) {
   const response = await fetch(ENHANCE_API_URL + "/enhance?id=" + encodeURIComponent(predictionId));
   const data = await response.json().catch(() => ({}));
   if(!response.ok) throw new Error(data.error || "تعذر جلب نتيجة المعالجة.");
-  if(data.status === "succeeded" && data.output) {
+  if(data.status === "succeeded") {
+    const resultUrl = ENHANCE_API_URL + "/enhance-image?id=" + encodeURIComponent(predictionId);
     $("enhance-before").src = originalUrl;
-    $("enhance-after").src = data.output;
-    $("enhance-download").href = data.output;
+    $("enhance-after").src = resultUrl;
+    $("enhance-download").href = resultUrl;
     enhanceResult.hidden = false;
     setEnhanceStatus("اكتمل تحسين الصورة بنجاح. الأصلية ما زالت محفوظة.");
     enhanceStart.disabled = false;
@@ -1307,10 +1308,11 @@ enhanceStart.addEventListener("click",async() => {
     const imageData = await makeEnhanceDataUrl(enhanceSourceFile);
     setEnhanceStatus("جارٍ إرسال الصورة للمعالجة...");
     const data = await requestEnhancement(imageData);
-    if(data.status === "succeeded" && data.output) {
+    if(data.status === "succeeded" && data.id) {
+      const resultUrl = ENHANCE_API_URL + "/enhance-image?id=" + encodeURIComponent(data.id);
       $("enhance-before").src = enhanceSourceUrl;
-      $("enhance-after").src = data.output;
-      $("enhance-download").href = data.output;
+      $("enhance-after").src = resultUrl;
+      $("enhance-download").href = resultUrl;
       enhanceResult.hidden = false;
       setEnhanceStatus("اكتمل تحسين الصورة بنجاح.");
       enhanceStart.disabled = false;
